@@ -5,62 +5,125 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PASSION AMS - Administration</title>
+
   <style>
     body {
       margin: 0;
+      padding: 20px 0;
       background: #090909;
       color: white;
       font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
     }
+
     .panel {
       background: #171717;
-      padding: 25px;
+      padding: 22px;
       border-radius: 15px;
-      width: 85%;
-      max-width: 380px;
+      width: 88%;
+      max-width: 520px;
+      margin: 25px auto;
       text-align: center;
       border-top: 4px solid #b5121b;
+      box-sizing: border-box;
     }
+
     h2 { color: #e21b2d; }
-    input, button {
+
+    input, textarea, button {
       box-sizing: border-box;
       width: 100%;
       padding: 13px;
       margin-top: 12px;
       border-radius: 8px;
       border: 0;
+      font-family: Arial, sans-serif;
     }
-    input { background: #292929; color: white; }
+
+    input, textarea {
+      background: #292929;
+      color: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
     button {
       background: #b5121b;
       color: white;
       font-weight: bold;
+      cursor: pointer;
     }
-    #message { color: #ff7777; font-size: 14px; }
+
+    button.secondary { background: #444; }
+    button.delete { background: #7b1118; }
+
+    #message {
+      color: #ff9999;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
     #dashboard { display: none; }
+
+    .news-item {
+      background: #252525;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 10px;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .news-item h3 { color: #ff5964; }
+    .news-item p { white-space: pre-wrap; }
+
+    .news-item button { width: 48%; }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin-top: 30px;
+      border-bottom: 1px solid #555;
+      padding-bottom: 8px;
+    }
   </style>
 </head>
+
 <body>
   <div class="panel">
     <h2>PASSION AMS</h2>
     <p>Administration</p>
 
     <div id="login">
-      <input id="email" type="email"
-        placeholder="Adresse e-mail">
-      <input id="password" type="password"
-        placeholder="Mot de passe">
+      <input id="email" type="email" placeholder="Adresse e-mail">
+      <input id="password" type="password" placeholder="Mot de passe">
       <button onclick="login()">Connexion</button>
     </div>
 
     <div id="dashboard">
       <h3>Bienvenue, administrateur</h3>
-      <p>Connexion réussie.</p>
-      <button onclick="logout()">Déconnexion</button>
+      <p>Gestion des actualités</p>
+
+      <h3 class="section-title">Ajouter / Modifier un article</h3>
+
+      <input id="title_ar" placeholder="عنوان الخبر بالعربية">
+      <textarea id="content_ar" placeholder="محتوى الخبر بالعربية"></textarea>
+
+      <input id="title_fr" placeholder="Titre de l'article en français">
+      <textarea id="content_fr" placeholder="Contenu de l'article en français"></textarea>
+
+      <button id="saveButton" onclick="saveNews()">Publier le خبر</button>
+      <button class="secondary" onclick="clearForm()">Annuler / Nouveau خبر</button>
+
+      <h3 class="section-title">الأخبار المنشورة</h3>
+      <div id="newsList">Chargement...</div>
+
+      <button class="secondary" onclick="logout()">Déconnexion</button>
     </div>
 
     <p id="message"></p>
@@ -68,6 +131,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -81,40 +145,198 @@
     };
 
     firebase.initializeApp(firebaseConfig);
+
     const auth = firebase.auth();
+    const db = firebase.firestore();
 
     const ADMIN_UID = "brNGfJj4v6eWLDlB9PnWv7soxHB2";
+
+    let editingId = null;
+    let newsListener = null;
+
+    function showMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+
+    function openDashboard() {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      showMessage("");
+      loadNews();
+    }
 
     function login() {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
-      const message = document.getElementById("message");
 
-      message.textContent = "Connexion en cours...";
+      if (!email || !password) {
+        showMessage("Entrez votre e-mail et mot de passe.");
+        return;
+      }
+
+      showMessage("Connexion en cours...");
 
       auth.signInWithEmailAndPassword(email, password)
         .then(result => {
           if (result.user.uid !== ADMIN_UID) {
             return auth.signOut().then(() => {
-              throw new Error("Ce compte n'est pas autorisé.");
+              throw new Error("Compte non autorisé.");
             });
           }
-
-          document.getElementById("login").style.display = "none";
-          document.getElementById("dashboard").style.display = "block";
-          message.textContent = "";
         })
-        .catch(error => {
-          message.textContent = "Erreur : " + error.message;
+        .catch(error => showMessage("Erreur : " + error.message));
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user && user.uid === ADMIN_UID) {
+        openDashboard();
+      } else {
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("login").style.display = "block";
+        if (user) auth.signOut();
+      }
+    });
+
+    function clearForm() {
+      editingId = null;
+
+      document.getElementById("title_ar").value = "";
+      document.getElementById("content_ar").value = "";
+      document.getElementById("title_fr").value = "";
+      document.getElementById("content_fr").value = "";
+
+      document.getElementById("saveButton").textContent = "Publier le خبر";
+      showMessage("");
+    }
+
+    async function saveNews() {
+      if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+        showMessage("Accès refusé.");
+        return;
+      }
+
+      const data = {
+        title_ar: document.getElementById("title_ar").value.trim(),
+        content_ar: document.getElementById("content_ar").value.trim(),
+        title_fr: document.getElementById("title_fr").value.trim(),
+        content_fr: document.getElementById("content_fr").value.trim(),
+        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (!data.title_ar || !data.content_ar ||
+          !data.title_fr || !data.content_fr) {
+        showMessage("Remplissez tous les champs.");
+        return;
+      }
+
+      try {
+        if (editingId) {
+          await db.collection("News").doc(editingId).update(data);
+          showMessage("Article modifié avec succès !");
+        } else {
+          data.created_at = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection("News").add(data);
+          showMessage("Article publié avec succès !");
+        }
+
+        clearForm();
+      } catch (error) {
+        showMessage("Erreur : " + error.message);
+      }
+    }
+
+    function loadNews() {
+      if (newsListener) newsListener();
+
+      newsListener = db.collection("News")
+        .onSnapshot(snapshot => {
+          const list = document.getElementById("newsList");
+          list.replaceChildren();
+
+          if (snapshot.empty) {
+            list.textContent = "Aucun article.";
+            return;
+          }
+
+          snapshot.forEach(doc => {
+            const item = doc.data();
+
+            const card = document.createElement("div");
+            card.className = "news-item";
+
+            const title = document.createElement("h3");
+            title.textContent = item.title_ar || item.title_fr || "Sans titre";
+
+            const content = document.createElement("p");
+            content.textContent = item.content_ar || "";
+
+            const french = document.createElement("p");
+            french.textContent = item.title_fr || "";
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const edit = document.createElement("button");
+            edit.textContent = "Modifier";
+            edit.className = "secondary";
+            edit.onclick = () => editNews(doc.id, item);
+
+            const remove = document.createElement("button");
+            remove.textContent = "Supprimer";
+            remove.className = "delete";
+            remove.onclick = () => deleteNews(doc.id);
+
+            actions.append(edit, remove);
+            card.append(title, content, french, actions);
+            list.appendChild(card);
+          });
+        }, error => {
+          showMessage("Erreur de chargement : " + error.message);
         });
     }
 
+    function editNews(id, item) {
+      editingId = id;
+
+      document.getElementById("title_ar").value = item.title_ar || "";
+      document.getElementById("content_ar").value = item.content_ar || "";
+      document.getElementById("title_fr").value = item.title_fr || "";
+      document.getElementById("content_fr").value = item.content_fr || "";
+
+      document.getElementById("saveButton").textContent = "Enregistrer les modifications";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showMessage("Modification de l'article.");
+    }
+
+    async function deleteNews(id) {
+      if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+        showMessage("Accès refusé.");
+        return;
+      }
+
+      if (!confirm("Voulez-vous vraiment supprimer cet article ?")) return;
+
+      try {
+        await db.collection("News").doc(id).delete();
+        showMessage("Article supprimé.");
+        if (editingId === id) clearForm();
+      } catch (error) {
+        showMessage("Erreur : " + error.message);
+      }
+    }
+
     function logout() {
+      if (newsListener) {
+        newsListener();
+        newsListener = null;
+      }
+
       auth.signOut().then(() => {
+        clearForm();
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("login").style.display = "block";
         document.getElementById("password").value = "";
-        document.getElementById("message").textContent = "";
+        showMessage("");
       });
     }
   </script>
