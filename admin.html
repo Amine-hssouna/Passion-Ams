@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,8 +21,8 @@
       background: #171717;
       padding: 22px;
       border-radius: 15px;
-      width: 88%;
-      max-width: 520px;
+      width: 92%;
+      max-width: 600px;
       margin: 25px auto;
       text-align: center;
       border-top: 4px solid #b5121b;
@@ -30,7 +31,7 @@
 
     h2 { color: #e21b2d; }
 
-    input, textarea, button {
+    input, textarea, select, button {
       box-sizing: border-box;
       width: 100%;
       padding: 13px;
@@ -38,9 +39,10 @@
       border-radius: 8px;
       border: 0;
       font-family: Arial, sans-serif;
+      font-size: 15px;
     }
 
-    input, textarea {
+    input, textarea, select {
       background: #292929;
       color: white;
     }
@@ -68,7 +70,7 @@
 
     #dashboard { display: none; }
 
-    .news-item {
+    .news-item, .match-item {
       background: #252525;
       padding: 14px;
       margin-top: 15px;
@@ -80,16 +82,23 @@
     .news-item h3 { color: #ff5964; }
     .news-item p { white-space: pre-wrap; }
 
-    .news-item button { width: 48%; }
     .actions {
       display: flex;
       gap: 8px;
+    }
+
+    .actions button {
+      width: 50%;
     }
 
     .section-title {
       margin-top: 30px;
       border-bottom: 1px solid #555;
       padding-bottom: 8px;
+    }
+
+    .match-item strong {
+      color: #ff5964;
     }
   </style>
 </head>
@@ -107,9 +116,11 @@
 
     <div id="dashboard">
       <h3>Bienvenue, administrateur</h3>
-      <p>Gestion des actualités</p>
 
-      <h3 class="section-title">Ajouter / Modifier un article</h3>
+      <!-- إدارة الأخبار -->
+      <h3 class="section-title">Gestion des actualités</h3>
+
+      <h4>Ajouter / Modifier un article</h4>
 
       <input id="title_ar" placeholder="عنوان الخبر بالعربية">
       <textarea id="content_ar" placeholder="محتوى الخبر بالعربية"></textarea>
@@ -122,6 +133,29 @@
 
       <h3 class="section-title">الأخبار المنشورة</h3>
       <div id="newsList">Chargement...</div>
+
+      <!-- إدارة المباريات -->
+      <h3 class="section-title">Gestion des matchs</h3>
+
+      <h4>Ajouter / Modifier un match</h4>
+
+      <input id="match_opponent" placeholder="اسم الفريق المنافس">
+
+      <label for="match_date">تاريخ المباراة:</label>
+      <input id="match_date" type="date">
+
+      <input id="match_score" placeholder="النتيجة مثال: 2 - 1">
+
+      <select id="match_status">
+        <option value="upcoming">مباراة قادمة</option>
+        <option value="finished">مباراة انتهت</option>
+      </select>
+
+      <button id="matchSaveButton" onclick="saveMatch()">إضافة المباراة</button>
+      <button class="secondary" onclick="clearMatchForm()">إلغاء / مباراة جديدة</button>
+
+      <h3 class="section-title">المباريات المسجلة</h3>
+      <div id="matchesList">Chargement...</div>
 
       <button class="secondary" onclick="logout()">Déconnexion</button>
     </div>
@@ -153,6 +187,8 @@
 
     let editingId = null;
     let newsListener = null;
+    let matchEditingId = null;
+    let matchesListener = null;
 
     function showMessage(text) {
       document.getElementById("message").textContent = text;
@@ -162,7 +198,9 @@
       document.getElementById("login").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
       showMessage("");
+
       loadNews();
+      loadMatches();
     }
 
     function login() {
@@ -184,18 +222,39 @@
             });
           }
         })
-        .catch(error => showMessage("Erreur : " + error.message));
+        .catch(error => {
+          showMessage("Erreur : " + error.message);
+        });
     }
 
     auth.onAuthStateChanged(user => {
       if (user && user.uid === ADMIN_UID) {
         openDashboard();
       } else {
+        stopListeners();
+
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("login").style.display = "block";
+
         if (user) auth.signOut();
       }
     });
+
+    function stopListeners() {
+      if (newsListener) {
+        newsListener();
+        newsListener = null;
+      }
+
+      if (matchesListener) {
+        matchesListener();
+        matchesListener = null;
+      }
+    }
+
+    // =========================
+    // إدارة الأخبار
+    // =========================
 
     function clearForm() {
       editingId = null;
@@ -303,7 +362,9 @@
       document.getElementById("title_fr").value = item.title_fr || "";
       document.getElementById("content_fr").value = item.content_fr || "";
 
-      document.getElementById("saveButton").textContent = "Enregistrer les modifications";
+      document.getElementById("saveButton").textContent =
+        "Enregistrer les modifications";
+
       window.scrollTo({ top: 0, behavior: "smooth" });
       showMessage("Modification de l'article.");
     }
@@ -319,24 +380,223 @@
       try {
         await db.collection("News").doc(id).delete();
         showMessage("Article supprimé.");
+
         if (editingId === id) clearForm();
       } catch (error) {
         showMessage("Erreur : " + error.message);
       }
     }
 
-    function logout() {
-      if (newsListener) {
-        newsListener();
-        newsListener = null;
+    // =========================
+    // إدارة المباريات
+    // =========================
+
+    function clearMatchForm() {
+      matchEditingId = null;
+
+      document.getElementById("match_opponent").value = "";
+      document.getElementById("match_date").value = "";
+      document.getElementById("match_score").value = "";
+      document.getElementById("match_status").value = "upcoming";
+
+      document.getElementById("matchSaveButton").textContent =
+        "إضافة المباراة";
+
+      showMessage("");
+    }
+
+    async function saveMatch() {
+      if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+        showMessage("Accès refusé.");
+        return;
       }
+
+      const opponent =
+        document.getElementById("match_opponent").value.trim();
+
+      const date =
+        document.getElementById("match_date").value;
+
+      const score =
+        document.getElementById("match_score").value.trim();
+
+      const status =
+        document.getElementById("match_status").value;
+
+      if (!opponent || !date) {
+        showMessage("أدخل اسم الفريق المنافس وتاريخ المباراة.");
+        return;
+      }
+
+      if (status === "finished" && !score) {
+        showMessage("أدخل نتيجة المباراة المنتهية.");
+        return;
+      }
+
+      const data = {
+        home_team: "Association Megrine Sportive",
+        away_team: opponent,
+        match_date: date,
+        score: score,
+        status: status,
+        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        if (matchEditingId) {
+          await db.collection("Matches")
+            .doc(matchEditingId)
+            .update(data);
+
+          showMessage("تم تعديل المباراة بنجاح.");
+        } else {
+          data.created_at =
+            firebase.firestore.FieldValue.serverTimestamp();
+
+          await db.collection("Matches").add(data);
+
+          showMessage("تمت إضافة المباراة بنجاح.");
+        }
+
+        clearMatchForm();
+      } catch (error) {
+        showMessage("Erreur : " + error.message);
+      }
+    }
+
+    function loadMatches() {
+      if (matchesListener) matchesListener();
+
+      matchesListener = db.collection("Matches")
+        .onSnapshot(snapshot => {
+          const list = document.getElementById("matchesList");
+          list.replaceChildren();
+
+          if (snapshot.empty) {
+            list.textContent = "لا توجد مباريات مسجلة.";
+            return;
+          }
+
+          snapshot.forEach(doc => {
+            const item = doc.data();
+
+            const opponent =
+              item.away_team || item.Away_team || "";
+
+            const date =
+              item.match_date || item["Match date"] || "";
+
+            const score =
+              item.score || item.Score || "";
+
+            const status =
+              item.status || item.Staut || "";
+
+            const isFinished = [
+              "finished", "played", "completed",
+              "ended", "انتهت"
+            ].includes(String(status).toLowerCase());
+
+            const card = document.createElement("div");
+            card.className = "match-item";
+
+            const title = document.createElement("p");
+            title.innerHTML = "<strong>Association Megrine Sportive</strong>";
+
+            const info = document.createElement("p");
+            info.textContent =
+              "المنافس: " + opponent +
+              " | التاريخ: " + date +
+              " | النتيجة: " + (score || "لم تلعب بعد") +
+              " | الحالة: " + (isFinished ? "انتهت" : "قادمة");
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const edit = document.createElement("button");
+            edit.className = "secondary";
+            edit.textContent = "تعديل";
+            edit.onclick = () => editMatch(doc.id, item);
+
+            const remove = document.createElement("button");
+            remove.className = "delete";
+            remove.textContent = "حذف";
+            remove.onclick = () => deleteMatch(doc.id);
+
+            actions.append(edit, remove);
+            card.append(title, info, actions);
+            list.appendChild(card);
+          });
+        }, error => {
+          showMessage("Erreur de chargement des matchs : " + error.message);
+        });
+    }
+
+    function editMatch(id, item) {
+      matchEditingId = id;
+
+      document.getElementById("match_opponent").value =
+        item.away_team || item.Away_team || "";
+
+      document.getElementById("match_date").value =
+        item.match_date || item["Match date"] || "";
+
+      document.getElementById("match_score").value =
+        item.score || item.Score || "";
+
+      const oldStatus = String(item.status || item.Staut || "").toLowerCase();
+
+      const finished = [
+        "finished", "played", "completed", "ended", "انتهت"
+      ].includes(oldStatus);
+
+      document.getElementById("match_status").value =
+        finished ? "finished" : "upcoming";
+
+      document.getElementById("matchSaveButton").textContent =
+        "Enregistrer les modifications";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showMessage("تعديل المباراة.");
+    }
+
+    async function deleteMatch(id) {
+      if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+        showMessage("Accès refusé.");
+        return;
+      }
+
+      if (!confirm("هل تريد حذف هذه المباراة؟")) return;
+
+      try {
+        await db.collection("Matches").doc(id).delete();
+
+        showMessage("تم حذف المباراة.");
+
+        if (matchEditingId === id) clearMatchForm();
+      } catch (error) {
+        showMessage("Erreur : " + error.message);
+      }
+    }
+
+    // =========================
+    // تسجيل الخروج
+    // =========================
+
+    function logout() {
+      stopListeners();
 
       auth.signOut().then(() => {
         clearForm();
+        clearMatchForm();
+
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("login").style.display = "block";
         document.getElementById("password").value = "";
+
         showMessage("");
+      }).catch(error => {
+        showMessage("Erreur : " + error.message);
       });
     }
   </script>
