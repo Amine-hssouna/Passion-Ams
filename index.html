@@ -51,7 +51,10 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 #splash-screen img{width:150px;height:150px;object-fit:contain}
 #splash-screen h1{color:white;margin-top:20px;font-size:28px;letter-spacing:2px}
 #splash-screen p{color:#b5121b;font-weight:bold}
-@media(min-width:650px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:650px){
+.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 
@@ -81,8 +84,8 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 <button onclick="showPage('matches',this)" data-ar="المباريات" data-fr="Matchs">المباريات</button>
 <button onclick="showPage('news',this)" data-ar="الأخبار" data-fr="Actualités">الأخبار</button>
 <button onclick="showPage('table',this)" data-ar="الترتيب" data-fr="Classement">الترتيب</button>
-<button onclick="showPage('tv',this)" data-ar="📺 تلفزيون AMS" data-fr="📺 AMS TV">📺 تلفزيون AMS</button>
-<button onclick="showPage('photos',this)" data-ar="📸 الصور" data-fr="📸 Galerie">📸 الصور</button>
+<button onclick="showPage('tv',this)" data-ar="📺 AMS TV" data-fr="📺 AMS TV">📺 AMS TV</button>
+<button onclick="showPage('photos',this)" data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</button>
 </nav>
 
 <main>
@@ -92,23 +95,27 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 <h3 data-ar="⚽ مرحباً بكم" data-fr="⚽ Bienvenue">⚽ مرحباً بكم</h3>
 <p data-ar="تابعوا آخر أخبار ونتائج جمعية مقرين الرياضية." data-fr="Suivez les dernières actualités et résultats de l'Association Megrine Sportive.">تابعوا آخر أخبار ونتائج جمعية مقرين الرياضية.</p>
 </div>
+
 <div class="card">
 <h3 data-ar="🏟️ المباراة القادمة" data-fr="🏟️ Prochain match">🏟️ المباراة القادمة</h3>
 <div id="homeNextMatch" class="news-loading">جاري تحميل المباريات...</div>
 </div>
+
 <div class="card">
 <h3 data-ar="📰 آخر الأخبار" data-fr="📰 Dernières actualités">📰 آخر الأخبار</h3>
 <div id="homeNews" class="news-loading">جاري تحميل الأخبار...</div>
 </div>
+
 <div class="card">
-<h3 data-ar="📺 PASSION AMS TV" data-fr="📺 PASSION AMS TV">📺 PASSION AMS TV</h3>
+<h3>📺 AMS TV</h3>
 <p data-ar="تابعوا فيديوهات الفريق." data-fr="Retrouvez les vidéos de l'équipe.">تابعوا فيديوهات الفريق.</p>
-<button onclick="showPage('tv',document.querySelectorAll('nav button')[4])">مشاهدة الفيديوهات</button>
+<button onclick="openPage('tv',4)" data-ar="مشاهدة الفيديوهات" data-fr="Voir les vidéos">مشاهدة الفيديوهات</button>
 </div>
+
 <div class="card">
 <h3 data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</h3>
 <p data-ar="صور الفريق والجماهير." data-fr="Photos de l'équipe et des supporters.">صور الفريق والجماهير.</p>
-<button onclick="showPage('photos',document.querySelectorAll('nav button')[5])">مشاهدة الصور</button>
+<button onclick="openPage('photos',5)" data-ar="مشاهدة الصور" data-fr="Voir les photos">مشاهدة الصور</button>
 </div>
 </section>
 
@@ -130,9 +137,12 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 <div style="overflow-x:auto">
 <table>
 <thead><tr>
-<th>#</th><th data-ar="الفريق" data-fr="Équipe">الفريق</th>
-<th data-ar="لعب" data-fr="J">لعب</th><th data-ar="فاز" data-fr="G">فاز</th>
-<th data-ar="تعادل" data-fr="N">تعادل</th><th data-ar="خسر" data-fr="P">خسر</th>
+<th>#</th>
+<th data-ar="الفريق" data-fr="Équipe">الفريق</th>
+<th data-ar="لعب" data-fr="J">لعب</th>
+<th data-ar="فاز" data-fr="G">فاز</th>
+<th data-ar="تعادل" data-fr="N">تعادل</th>
+<th data-ar="خسر" data-fr="P">خسر</th>
 <th data-ar="نقاط" data-fr="Pts">نقاط</th>
 </tr></thead>
 <tbody id="standingsBody"><tr><td colspan="7">جاري تحميل الترتيب...</td></tr></tbody>
@@ -142,14 +152,14 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 </section>
 
 <section id="tv" class="section">
-<h2 data-ar="📺 PASSION AMS TV" data-fr="📺 PASSION AMS TV">📺 PASSION AMS TV</h2>
+<h2>📺 AMS TV</h2>
 <div id="videosList" class="video-grid">
 <p class="news-loading">جاري تحميل الفيديوهات...</p>
 </div>
 </section>
 
 <section id="photos" class="section">
-<h2 data-ar="📸 GALERIE PHOTOS" data-fr="📸 GALERIE PHOTOS">📸 GALERIE PHOTOS</h2>
+<h2 data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</h2>
 <div id="photosList" class="photo-grid">
 <p class="news-loading">جاري تحميل الصور...</p>
 </div>
@@ -196,12 +206,15 @@ displayPhotos();
 
 function showPage(id,button){
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-const section=document.getElementById(id);
-if(section)section.classList.add('active');
-
+document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(button)button.classList.add('active');
 window.scrollTo(0,0);
+}
+
+function openPage(id,index){
+const buttons=document.querySelectorAll('nav button');
+showPage(id,buttons[index]);
 }
 
 function displayNews(){
@@ -211,24 +224,34 @@ list.innerHTML='';
 home.innerHTML='';
 
 if(newsData.length===0){
-const msg=currentLanguage==='ar'?'لا توجد أخبار حاليًا.':'Aucune actualité pour le moment.';
-list.textContent=msg;home.textContent=msg;return;
+const message=currentLanguage==='ar'?'لا توجد أخبار حاليًا.':'Aucune actualité pour le moment.';
+list.textContent=message;
+home.textContent=message;
+return;
 }
 
 newsData.forEach((item,index)=>{
 const title=currentLanguage==='ar'?(item.title_ar||item.title_fr||''):(item.title_fr||item.title_ar||'');
 const content=currentLanguage==='ar'?(item.content_ar||item.content_fr||''):(item.content_fr||item.content_ar||'');
 
-const card=document.createElement('div');card.className='card';
-const heading=document.createElement('h3');heading.textContent=title||'PASSION AMS';
-const paragraph=document.createElement('p');paragraph.textContent=content;
-card.append(heading,paragraph);list.appendChild(card);
+const card=document.createElement('div');
+card.className='card';
+const heading=document.createElement('h3');
+heading.textContent=title||'PASSION AMS';
+const paragraph=document.createElement('p');
+paragraph.textContent=content;
+card.append(heading,paragraph);
+list.appendChild(card);
 
 if(index===0){
-const homeCard=document.createElement('div');homeCard.className='card';
-const homeTitle=document.createElement('h3');homeTitle.textContent=title||'PASSION AMS';
-const homeContent=document.createElement('p');homeContent.textContent=content;
-homeCard.append(homeTitle,homeContent);home.appendChild(homeCard);
+const homeCard=document.createElement('div');
+homeCard.className='card';
+const homeTitle=document.createElement('h3');
+homeTitle.textContent=title||'PASSION AMS';
+const homeContent=document.createElement('p');
+homeContent.textContent=content;
+homeCard.append(homeTitle,homeContent);
+home.appendChild(homeCard);
 }
 });
 }
@@ -240,26 +263,39 @@ return value||(currentLanguage==='ar'?'غير محدد':'Non défini');
 }
 
 function createMatchCard(item,isFinished){
-const card=document.createElement('div');card.className='card';
-const teams=document.createElement('div');teams.className='match';
-const home=document.createElement('strong');home.textContent=getTeamName(item,'home');
-const middle=document.createElement('span');middle.className=isFinished?'score':'vs';
+const card=document.createElement('div');
+card.className='card';
+const teams=document.createElement('div');
+teams.className='match';
+
+const home=document.createElement('strong');
+home.textContent=getTeamName(item,'home');
+const middle=document.createElement('span');
+middle.className=isFinished?'score':'vs';
 middle.textContent=isFinished?(item.Score||item.score||'- : -'):'VS';
-const away=document.createElement('strong');away.textContent=getTeamName(item,'away');
+const away=document.createElement('strong');
+away.textContent=getTeamName(item,'away');
 teams.append(home,middle,away);
 
-const date=document.createElement('p');date.className='date';
+const date=document.createElement('p');
+date.className='date';
 date.textContent=item.match_date||item['Match date']||(currentLanguage==='ar'?'الموعد لم يحدد':'Date à définir');
-const status=document.createElement('p');status.className='match-status';
+
+const status=document.createElement('p');
+status.className='match-status';
 status.textContent=isFinished?(currentLanguage==='ar'?'انتهت المباراة':'Match terminé'):(currentLanguage==='ar'?'مباراة قادمة':'Match à venir');
-card.append(teams,date,status);return card;
+
+card.append(teams,date,status);
+return card;
 }
 
 function displayMatches(){
 const upcoming=document.getElementById('upcomingMatches');
 const finished=document.getElementById('finishedMatches');
 const home=document.getElementById('homeNextMatch');
-upcoming.innerHTML='';finished.innerHTML='';home.innerHTML='';
+upcoming.innerHTML='';
+finished.innerHTML='';
+home.innerHTML='';
 
 const isFinished=item=>['finished','played','completed','ended','انتهت'].includes(String(item.status||'').toLowerCase().trim());
 const upcomingList=matchesData.filter(item=>!isFinished(item));
@@ -267,7 +303,8 @@ const finishedList=matchesData.filter(isFinished);
 
 if(upcomingList.length===0){
 const msg=currentLanguage==='ar'?'لا توجد مباريات قادمة حاليًا.':'Aucun prochain match pour le moment.';
-upcoming.textContent=msg;home.textContent=msg;
+upcoming.textContent=msg;
+home.textContent=msg;
 }else{
 upcomingList.forEach(item=>upcoming.appendChild(createMatchCard(item,false)));
 home.appendChild(createMatchCard(upcomingList[0],false));
@@ -286,14 +323,21 @@ return Number.isFinite(result)?result:0;
 }
 
 function displayStandings(){
-const body=document.getElementById('standingsBody');body.innerHTML='';
+const body=document.getElementById('standingsBody');
+body.innerHTML='';
+
 if(standingsData.length===0){
-const row=document.createElement('tr');const cell=document.createElement('td');
-cell.colSpan=7;cell.textContent=currentLanguage==='ar'?'لا توجد بيانات ترتيب حاليًا.':'Aucun classement disponible.';
-row.appendChild(cell);body.appendChild(row);return;
+const row=document.createElement('tr');
+const cell=document.createElement('td');
+cell.colSpan=7;
+cell.textContent=currentLanguage==='ar'?'لا توجد بيانات ترتيب حاليًا.':'Aucun classement disponible.';
+row.appendChild(cell);
+body.appendChild(row);
+return;
 }
 
 const sorted=[...standingsData].sort((a,b)=>numberValue(a.position)-numberValue(b.position));
+
 sorted.forEach((item,index)=>{
 const row=document.createElement('tr');
 const team=item['Team name']||item.team||item.team_name||(currentLanguage==='ar'?'فريق غير محدد':'Équipe inconnue');
@@ -306,13 +350,20 @@ numberValue(item.Drawn??item.drawn),
 numberValue(item.Lost??item.lost),
 numberValue(item.Points??item.points)
 ];
-values.forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.appendChild(cell)});
+
+values.forEach(value=>{
+const cell=document.createElement('td');
+cell.textContent=value;
+row.appendChild(cell);
+});
 body.appendChild(row);
 });
 }
 
 function displayVideos(){
-const list=document.getElementById('videosList');list.innerHTML='';
+const list=document.getElementById('videosList');
+list.innerHTML='';
+
 if(videosData.length===0){
 list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات حاليًا.':'Aucune vidéo pour le moment.';
 return;
@@ -322,29 +373,38 @@ videosData.forEach(item=>{
 const id=String(item.youtube_id||'').trim();
 if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
 
-const card=document.createElement('div');card.className='card';
+const card=document.createElement('div');
+card.className='card';
+
 const frame=document.createElement('iframe');
 frame.className='video-frame';
 frame.src='https://www.youtube-nocookie.com/embed/'+id;
-frame.title=item.title||'PASSION AMS TV';
+frame.title=item.title||'AMS TV';
 frame.loading='lazy';
 frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
 frame.allowFullscreen=true;
 
-const title=document.createElement('h3');title.className='video-title';
-title.textContent=item.title||'PASSION AMS TV';
+const title=document.createElement('h3');
+title.className='video-title';
+title.textContent=item.title||'AMS TV';
 
-const category=document.createElement('p');category.className='video-category';
-category.textContent=item.category||'PASSION AMS';
+const category=document.createElement('p');
+category.className='video-category';
+category.textContent=item.category||'AMS TV';
 
-card.append(frame,title,category);list.appendChild(card);
+card.append(frame,title,category);
+list.appendChild(card);
 });
 
-if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات صالحة للعرض.':'Aucune vidéo valide à afficher.';
+if(!list.children.length){
+list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات صالحة للعرض.':'Aucune vidéo valide à afficher.';
+}
 }
 
 function displayPhotos(){
-const list=document.getElementById('photosList');list.innerHTML='';
+const list=document.getElementById('photosList');
+list.innerHTML='';
+
 if(photosData.length===0){
 list.textContent=currentLanguage==='ar'?'لا توجد صور حاليًا.':'Aucune photo pour le moment.';
 return;
@@ -354,7 +414,9 @@ photosData.forEach(item=>{
 const url=String(item.image_url||'').trim();
 if(!/^https?:\/\//i.test(url))return;
 
-const card=document.createElement('div');card.className='photo-card';
+const card=document.createElement('div');
+card.className='photo-card';
+
 const img=document.createElement('img');
 img.src=url;
 img.alt=currentLanguage==='ar'?(item.title_ar||'PASSION AMS'):(item.title_fr||'PASSION AMS');
@@ -362,10 +424,14 @@ img.loading='lazy';
 
 const title=document.createElement('p');
 title.textContent=currentLanguage==='ar'?(item.title_ar||item.title_fr||'PASSION AMS'):(item.title_fr||item.title_ar||'PASSION AMS');
-card.append(img,title);list.appendChild(card);
+
+card.append(img,title);
+list.appendChild(card);
 });
 
-if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد صور صالحة للعرض.':'Aucune photo valide à afficher.';
+if(!list.children.length){
+list.textContent=currentLanguage==='ar'?'لا توجد صور صالحة للعرض.':'Aucune photo valide à afficher.';
+}
 }
 
 try{
@@ -396,6 +462,7 @@ displayNews();
 },error=>{
 console.error("News loading error:",error);
 document.getElementById('newsList').textContent=currentLanguage==='ar'?'تعذر تحميل الأخبار.':'Impossible de charger les actualités.';
+document.getElementById('homeNews').textContent=currentLanguage==='ar'?'تعذر تحميل الأخبار.':'Impossible de charger les actualités.';
 });
 }
 
@@ -410,7 +477,10 @@ function loadStandings(){
 db.collection("standings").get().then(snapshot=>{
 standingsData=snapshot.docs.map(doc=>doc.data());
 displayStandings();
-}).catch(error=>console.error("Standings loading error:",error));
+}).catch(error=>{
+console.error("Standings loading error:",error);
+document.getElementById('standingsBody').textContent=currentLanguage==='ar'?'تعذر تحميل الترتيب.':'Impossible de charger le classement.';
+});
 }
 
 function loadVideos(){
@@ -448,6 +518,7 @@ window.addEventListener("load",function(){
 navigator.serviceWorker.register("./service-worker.js").catch(error=>console.error("PWA Error:",error));
 });
 }
+
 window.addEventListener("load",function(){
 setTimeout(function(){
 const splash=document.getElementById("splash-screen");
