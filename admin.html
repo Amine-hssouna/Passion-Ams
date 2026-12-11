@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PASSION AMS - Administration</title>
+  <style>
+    body {
+      margin: 0;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .panel {
+      background: #171717;
+      padding: 25px;
+      border-radius: 15px;
+      width: 85%;
+      max-width: 380px;
+      text-align: center;
+      border-top: 4px solid #b5121b;
+    }
+    h2 { color: #e21b2d; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 0;
+    }
+    input { background: #292929; color: white; }
+    button {
+      background: #b5121b;
+      color: white;
+      font-weight: bold;
+    }
+    #message { color: #ff7777; font-size: 14px; }
+    #dashboard { display: none; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>PASSION AMS</h2>
+    <p>Administration</p>
+
+    <div id="login">
+      <input id="email" type="email"
+        placeholder="Adresse e-mail">
+      <input id="password" type="password"
+        placeholder="Mot de passe">
+      <button onclick="login()">Connexion</button>
+    </div>
+
+    <div id="dashboard">
+      <h3>Bienvenue, administrateur</h3>
+      <p>Connexion réussie.</p>
+      <button onclick="logout()">Déconnexion</button>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6QBYuhOVv99tBR-mE89rvm7dx94C_o8A",
+      authDomain: "passion-ams.firebaseapp.com",
+      projectId: "passion-ams",
+      storageBucket: "passion-ams.firebasestorage.app",
+      messagingSenderId: "331591442240",
+      appId: "1:331591442240:web:23943da606e8793dcea4a5",
+      measurementId: "G-L3KRZ7DWXK"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const ADMIN_UID = "brNGfJj4v6eWLDlB9PnWv7soxHB2";
+
+    function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "Connexion en cours...";
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(result => {
+          if (result.user.uid !== ADMIN_UID) {
+            return auth.signOut().then(() => {
+              throw new Error("Ce compte n'est pas autorisé.");
+            });
+          }
+
+          document.getElementById("login").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+          message.textContent = "";
+        })
+        .catch(error => {
+          message.textContent = "Erreur : " + error.message;
+        });
+    }
+
+    function logout() {
+      auth.signOut().then(() => {
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("login").style.display = "block";
+        document.getElementById("password").value = "";
+        document.getElementById("message").textContent = "";
+      });
+    }
+  </script>
+</body>
+</html>
