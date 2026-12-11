@@ -1,0 +1,23 @@
+
+{
+  "name": "PASSION AMS",
+  "short_name": "PASSION AMS",
+  "description": "Application officielle des supporters de l'Association Megrine Sportive",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#b5121b",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
