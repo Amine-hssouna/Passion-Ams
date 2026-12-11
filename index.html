@@ -526,16 +526,33 @@ const db = firebase.firestore();
 
 console.log("PASSION AMS Firebase connected!");
 
+
 function loadNews(){
- db.collection("News").get()
-  .then(snapshot=>{
-   newsData = snapshot.docs.map(doc=>doc.data());
+ db.collection("News")
+  .onSnapshot(snapshot => {
+   newsData = snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+   }));
+
+   // الأحدث أولاً
+   newsData.sort((a, b) => {
+    const dateA = a.created_at?.toMillis?.() || 0;
+    const dateB = b.created_at?.toMillis?.() || 0;
+    return dateB - dateA;
+   });
+
    displayNews();
-   console.log("News:",newsData.length);
-  })
-  .catch(error=>{
-   console.error("News loading error:",error);
+   console.log("News updated:", newsData.length);
+  }, error => {
+   console.error("News loading error:", error);
+
    document.getElementById('newsList').textContent =
+    currentLanguage === 'ar'
+     ? 'تعذر تحميل الأخبار.'
+     : 'Impossible de charger les actualités.';
+
+   document.getElementById('homeNews').textContent =
     currentLanguage === 'ar'
      ? 'تعذر تحميل الأخبار.'
      : 'Impossible de charger les actualités.';
