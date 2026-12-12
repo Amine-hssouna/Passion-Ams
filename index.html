@@ -1,68 +1,90 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#b5121b">
+<meta name="theme-color" content="#080b10">
 <title>PASSION AMS</title>
-
 <style>
+:root{--red:#e31b2b;--bg:#090c11;--panel:#151c26;--line:#293340;--muted:#aab4c0}
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#191919;padding:17px;border-bottom:4px solid #d71920;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold}
-.logo span{color:#e32636}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding-bottom:75px}
+button{font:inherit;cursor:pointer}
+header{height:70px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:#090c11;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.logo{font-size:26px;font-weight:900;font-style:italic}
+.logo span{color:var(--red)}
 .languages{display:flex;gap:6px}
-.languages button{background:#333;color:white;border:0;padding:9px;border-radius:7px}
-.languages button.active{background:#d71920}
-.hero{padding:48px 15px;text-align:center;background:linear-gradient(135deg,#252525,#101010)}
-.hero h1{font-size:29px}
-.hero p{color:#aaa;font-size:17px}
-nav{display:flex;gap:8px;padding:12px;background:#191919;overflow-x:auto}
-nav button{flex-shrink:0;border:0;background:#333;color:white;padding:15px 17px;border-radius:12px;font-size:15px}
-nav button.active{background:#d71920}
-main{padding:17px}
+.languages button{background:#252d38;color:white;border:0;padding:8px 10px;border-radius:8px}
+.languages button.active{background:var(--red)}
+.hero{padding:28px 18px;text-align:center;background:radial-gradient(ellipse at center bottom,#42121b,#141a24 65%,#090c11)}
+.hero h1{font-size:27px;margin:0 0 8px}
+.hero p{color:#c1c8d1;margin:0}
+nav{display:flex;gap:8px;padding:11px;background:#0e131b;overflow-x:auto;position:sticky;top:70px;z-index:15;scrollbar-width:none}
+nav button{flex-shrink:0;background:#1b232e;color:#e5e9ef;border:1px solid var(--line);padding:11px 14px;border-radius:11px}
+nav button.active{background:var(--red);border-color:var(--red)}
+main{max-width:900px;margin:auto;padding:15px}
 .section{display:none}
 .section.active{display:block}
-.card{background:#202020;padding:20px;margin-bottom:18px;border-radius:18px;border-inline-start:4px solid #d71920}
-.card h3{margin-top:0;font-size:21px}
+.card{background:linear-gradient(145deg,#19222e,#111720);border:1px solid var(--line);padding:17px;margin-bottom:14px;border-radius:16px}
+.card h3{margin:0 0 12px;font-size:19px}
+.welcome{border-inline-start:4px solid var(--red);background:linear-gradient(110deg,#35121b,#151c26)}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 12px}
+.section-heading h2{font-size:20px;margin:0}
+.section-heading span{color:#ff5965;font-size:13px;cursor:pointer}
 .match{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:8px}
-.match strong{flex:1;overflow-wrap:anywhere}
-.vs{color:#e32636;font-size:22px;font-weight:bold}
-.score{font-size:23px;font-weight:bold;white-space:nowrap}
-.date{color:#aaa;text-align:center}
-.match-status{text-align:center;color:#e32636;font-size:13px;margin-top:12px}
-table{width:100%;border-collapse:collapse;background:#202020;font-size:13px;min-width:430px}
-td,th{padding:14px 5px;text-align:center;border-bottom:1px solid #444}
-th{background:#d71920}
-.news-loading,.empty-message{color:#aaa;text-align:center;padding:15px}
-.video-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.match strong{flex:1;overflow-wrap:anywhere;font-size:15px}
+.team-mark{width:48px;height:48px;border-radius:50%;background:#293443;border:2px solid #718096;display:grid;place-items:center;margin:0 auto 7px;font-size:20px}
+.vs{color:var(--red);font-size:25px;font-weight:bold}
+.score{font-size:22px;font-weight:bold}
+.date{text-align:center;color:var(--muted);font-size:14px;margin:12px 0 0}
+.match-status{text-align:center;color:#ff5965;font-size:13px;margin:9px 0 0}
+.news-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.news-card{display:grid;grid-template-columns:95px 1fr;gap:11px;background:#151c26;border:1px solid var(--line);border-radius:13px;padding:9px;align-items:center}
+.news-thumb{height:90px;border-radius:9px;background:linear-gradient(135deg,#40131d,#29384b);display:grid;place-items:center;font-size:28px}
+.news-card h3{font-size:15px;margin:0 0 6px}
+.news-card p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.competitions,.sponsor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.competition,.sponsor{background:#171f2a;border:1px solid var(--line);border-radius:12px;padding:14px 6px;text-align:center;font-size:13px}
+.competition b{display:block;font-size:24px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;background:#151c26;font-size:13px;min-width:430px}
+td,th{padding:13px 5px;text-align:center;border-bottom:1px solid #303a47}
+th{background:var(--red)}
+.video-grid{display:grid;grid-template-columns:1fr;gap:14px}
 .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 .video-title{font-size:17px;margin:12px 0 5px}
-.video-category{color:#aaa;font-size:13px}
+.video-category{color:var(--muted);font-size:13px}
 .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.photo-card{background:#202020;border-radius:12px;overflow:hidden}
-.photo-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.photo-card{background:#171f2a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.photo-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .photo-card p{padding:9px;margin:0;font-size:14px}
-footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margin-top:25px}
-#splash-screen{position:fixed;inset:0;z-index:99999;background:#090909;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
-#splash-screen img{width:150px;height:150px;object-fit:contain}
-#splash-screen h1{color:white;margin-top:20px;font-size:28px;letter-spacing:2px}
-#splash-screen p{color:#b5121b;font-weight:bold}
+.action-btn{border:0;background:var(--red);color:white;padding:11px 15px;border-radius:10px;font-weight:bold}
+.support-note{color:var(--muted);font-size:13px;line-height:1.8}
+.news-loading,.empty-message{color:var(--muted);text-align:center;padding:15px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#090c11;border-top:1px solid #303a47;display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav button{border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}
+.bottom-nav b{font-size:21px}
+.bottom-nav button.active{color:var(--red)}
+footer{text-align:center;padding:24px;color:#929dab;border-top:1px solid var(--line);margin-top:22px;font-size:13px}
+#splash-screen{position:fixed;inset:0;z-index:999;background:#080b10;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#splash-screen img{width:135px;height:135px;object-fit:contain}
+#splash-screen h1{font-size:28px;margin:18px 0 5px}
+#splash-screen p{color:var(--red);font-weight:bold;font-size:12px}
 @media(min-width:650px){
 .video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.competitions{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
-
 <body>
 
 <div id="splash-screen">
 <img src="./passion_ams_512x512.png" alt="PASSION AMS">
-<h1>PASSION AMS</h1>
+<h1>PASSION <span style="color:#e31b2b">AMS</span></h1>
 <p>ASSOCIATION MEGRINE SPORTIVE</p>
 </div>
 
@@ -76,64 +98,67 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 
 <div class="hero">
 <h1 data-ar="جمعية مقرين الرياضية" data-fr="Association Megrine Sportive">جمعية مقرين الرياضية</h1>
-<p data-ar="الموقع الرسمي لجماهير PASSION AMS" data-fr="Le site des supporters PASSION AMS">الموقع الرسمي لجماهير PASSION AMS</p>
+<p data-ar="كل أخبار فريقكم في مكان واحد ❤️🖤" data-fr="Toute l'actualité de votre club au même endroit ❤️🖤">كل أخبار فريقكم في مكان واحد ❤️🖤</p>
 </div>
 
 <nav>
-<button class="active" onclick="showPage('home',this)" data-ar="الرئيسية" data-fr="Accueil">الرئيسية</button>
-<button onclick="showPage('matches',this)" data-ar="المباريات" data-fr="Matchs">المباريات</button>
-<button onclick="showPage('news',this)" data-ar="الأخبار" data-fr="Actualités">الأخبار</button>
-<button onclick="showPage('table',this)" data-ar="الترتيب" data-fr="Classement">الترتيب</button>
-<button onclick="showPage('tv',this)" data-ar="📺 AMS TV" data-fr="📺 AMS TV">📺 AMS TV</button>
-<button onclick="showPage('photos',this)" data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</button>
+<button class="active" onclick="openPage('home',this)" data-ar="⌂ الرئيسية" data-fr="⌂ Accueil">⌂ الرئيسية</button>
+<button onclick="openPage('matches',this)" data-ar="⚽ المباريات" data-fr="⚽ Matchs">⚽ المباريات</button>
+<button onclick="openPage('news',this)" data-ar="📰 الأخبار" data-fr="📰 Actualités">📰 الأخبار</button>
+<button onclick="openPage('table',this)" data-ar="🏆 الترتيب" data-fr="🏆 Classement">🏆 الترتيب</button>
+<button onclick="openPage('tv',this)">📺 AMS TV</button>
+<button onclick="openPage('photos',this)" data-ar="📸 الصور" data-fr="📸 Galerie">📸 الصور</button>
+<button onclick="openPage('support',this)">❤️ SUPPORT AMS</button>
 </nav>
 
 <main>
-
 <section id="home" class="section active">
-<div class="card">
-<h3 data-ar="⚽ مرحباً بكم" data-fr="⚽ Bienvenue">⚽ مرحباً بكم</h3>
-<p data-ar="تابعوا آخر أخبار ونتائج جمعية مقرين الرياضية." data-fr="Suivez les dernières actualités et résultats de l'Association Megrine Sportive.">تابعوا آخر أخبار ونتائج جمعية مقرين الرياضية.</p>
+<div class="card welcome">
+<h3 data-ar="مرحباً بكم في PASSION AMS" data-fr="Bienvenue sur PASSION AMS">مرحباً بكم في PASSION AMS</h3>
+<p data-ar="منصة جماهير جمعية مقرين الرياضية لمتابعة الأخبار والمباريات والنتائج." data-fr="La plateforme des supporters de l'Association Megrine Sportive.">منصة جماهير جمعية مقرين الرياضية لمتابعة الأخبار والمباريات والنتائج.</p>
 </div>
 
-<div class="card">
-<h3 data-ar="🏟️ المباراة القادمة" data-fr="🏟️ Prochain match">🏟️ المباراة القادمة</h3>
-<div id="homeNextMatch" class="news-loading">جاري تحميل المباريات...</div>
+<div class="section-heading">
+<h2 data-ar="⚡ المباراة القادمة" data-fr="⚡ Next Match">⚡ المباراة القادمة</h2>
+<span onclick="openPage('matches')" data-ar="عرض الكل ←" data-fr="Voir tout →">عرض الكل ←</span>
 </div>
+<div class="card"><div id="homeNextMatch" class="news-loading">جاري تحميل المباريات...</div></div>
 
-<div class="card">
-<h3 data-ar="📰 آخر الأخبار" data-fr="📰 Dernières actualités">📰 آخر الأخبار</h3>
-<div id="homeNews" class="news-loading">جاري تحميل الأخبار...</div>
+<div class="section-heading">
+<h2 data-ar="📰 آخر الأخبار" data-fr="📰 Actualités">📰 آخر الأخبار</h2>
+<span onclick="openPage('news')" data-ar="عرض الكل ←" data-fr="Voir tout →">عرض الكل ←</span>
+</div>
+<div id="homeNews" class="news-grid"><p class="news-loading">جاري تحميل الأخبار...</p></div>
+
+<div class="section-heading"><h2 data-ar="🏆 المسابقات" data-fr="🏆 Compétitions">🏆 المسابقات</h2></div>
+<div class="competitions">
+<div class="competition"><b>🥇</b>Ligue 1</div>
+<div class="competition"><b>🔴</b>Ligue 2</div>
+<div class="competition"><b>⚽</b>Coupe</div>
 </div>
 
 <div class="card">
 <h3>📺 AMS TV</h3>
 <p data-ar="تابعوا فيديوهات الفريق." data-fr="Retrouvez les vidéos de l'équipe.">تابعوا فيديوهات الفريق.</p>
-<button onclick="openPage('tv',4)" data-ar="مشاهدة الفيديوهات" data-fr="Voir les vidéos">مشاهدة الفيديوهات</button>
-</div>
-
-<div class="card">
-<h3 data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</h3>
-<p data-ar="صور الفريق والجماهير." data-fr="Photos de l'équipe et des supporters.">صور الفريق والجماهير.</p>
-<button onclick="openPage('photos',5)" data-ar="مشاهدة الصور" data-fr="Voir les photos">مشاهدة الصور</button>
+<button class="action-btn" onclick="openPage('tv')" data-ar="مشاهدة الفيديوهات" data-fr="Voir les vidéos">مشاهدة الفيديوهات</button>
 </div>
 </section>
 
 <section id="matches" class="section">
 <h2 data-ar="⚽ المباريات والنتائج" data-fr="⚽ Matchs et résultats">⚽ المباريات والنتائج</h2>
 <h3 data-ar="المباريات القادمة" data-fr="Prochains matchs">المباريات القادمة</h3>
-<div id="upcomingMatches"><p class="news-loading">جاري تحميل المباريات...</p></div>
-<h3 data-ar="نتائج المباريات" data-fr="Résultats des matchs">نتائج المباريات</h3>
-<div id="finishedMatches"><p class="news-loading">جاري تحميل النتائج...</p></div>
+<div id="upcomingMatches"></div>
+<h3 data-ar="نتائج المباريات" data-fr="Résultats">نتائج المباريات</h3>
+<div id="finishedMatches"></div>
 </section>
 
 <section id="news" class="section">
 <h2 data-ar="📰 أخبار الجمعية" data-fr="📰 Actualités du club">📰 أخبار الجمعية</h2>
-<div id="newsList"><p class="news-loading">جاري تحميل الأخبار...</p></div>
+<div id="newsList"></div>
 </section>
 
 <section id="table" class="section">
-<h2 data-ar="🏆 ترتيب البطولة" data-fr="🏆 Classement du championnat">🏆 ترتيب البطولة</h2>
+<h2 data-ar="🏆 ترتيب البطولة" data-fr="🏆 Classement">🏆 ترتيب البطولة</h2>
 <div style="overflow-x:auto">
 <table>
 <thead><tr>
@@ -148,23 +173,38 @@ footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margi
 <tbody id="standingsBody"><tr><td colspan="7">جاري تحميل الترتيب...</td></tr></tbody>
 </table>
 </div>
-<p class="date" data-ar="الترتيب حسب البيانات المسجلة في Firebase." data-fr="Classement selon les données enregistrées dans Firebase.">الترتيب حسب البيانات المسجلة في Firebase.</p>
 </section>
 
 <section id="tv" class="section">
 <h2>📺 AMS TV</h2>
-<div id="videosList" class="video-grid">
-<p class="news-loading">جاري تحميل الفيديوهات...</p>
-</div>
+<div id="videosList" class="video-grid"></div>
 </section>
 
 <section id="photos" class="section">
 <h2 data-ar="📸 معرض الصور" data-fr="📸 Galerie photos">📸 معرض الصور</h2>
-<div id="photosList" class="photo-grid">
-<p class="news-loading">جاري تحميل الصور...</p>
-</div>
+<div id="photosList" class="photo-grid"></div>
 </section>
 
+<section id="support" class="section">
+<div class="section-heading"><h2>❤️ SUPPORT AMS</h2></div>
+<div class="card welcome">
+<h3 data-ar="معاً لدعم جمعية مقرين الرياضية" data-fr="Ensemble, soutenons l'Association Megrine Sportive">معاً لدعم جمعية مقرين الرياضية</h3>
+<p data-ar="مبادرة شخصية لمساندة الفريق، بالتنسيق مع الجمعية." data-fr="Une initiative personnelle pour soutenir le club, en coordination avec l'association.">مبادرة شخصية لمساندة الفريق، بالتنسيق مع الجمعية.</p>
+</div>
+<div class="card">
+<h3 data-ar="🤝 المساهمة والدعم" data-fr="🤝 Soutenir le club">🤝 المساهمة والدعم</h3>
+<p class="support-note" data-ar="سيتم الإعلان عن طريقة المساهمة بعد استكمال إجراءات الدفع والتحقق. لا ترسل بيانات بطاقتك البنكية عبر التطبيق أو الرسائل." data-fr="Les modalités de contribution seront annoncées après validation du paiement. Ne communiquez jamais vos données bancaires dans l'application ou par message.">سيتم الإعلان عن طريقة المساهمة بعد استكمال إجراءات الدفع والتحقق. لا ترسل بيانات بطاقتك البنكية عبر التطبيق أو الرسائل.</p>
+</div>
+<div class="card">
+<h3 data-ar="⭐ الرعاة والشركاء" data-fr="⭐ Sponsors et partenaires">⭐ الرعاة والشركاء</h3>
+<div class="sponsor-grid">
+<div class="sponsor" data-ar="مساحة الراعي" data-fr="Espace sponsor">مساحة الراعي</div>
+<div class="sponsor" data-ar="مساحة الشريك" data-fr="Espace partenaire">مساحة الشريك</div>
+<div class="sponsor" data-ar="مساحة الراعي" data-fr="Espace sponsor">مساحة الراعي</div>
+</div>
+</div>
+<p class="support-note" data-ar="تنبيه: هذه مبادرة شخصية وليست خدمة دفع رسمية تابعة للجمعية. سيتم توضيح وجهة الأموال وآلية تسليمها قبل تفعيل أي مساهمة." data-fr="Information : initiative personnelle, non un service de paiement officiel du club. La destination des fonds et leur remise seront précisées avant toute contribution.">تنبيه: هذه مبادرة شخصية وليست خدمة دفع رسمية تابعة للجمعية. سيتم توضيح وجهة الأموال وآلية تسليمها قبل تفعيل أي مساهمة.</p>
+</section>
 </main>
 
 <footer>
@@ -172,36 +212,28 @@ PASSION AMS © 2026
 <p data-ar="معاً من أجل جمعية مقرين الرياضية ❤️🖤" data-fr="Ensemble pour l'Association Megrine Sportive ❤️🖤">معاً من أجل جمعية مقرين الرياضية ❤️🖤</p>
 </footer>
 
+<div class="bottom-nav">
+<button class="active" onclick="openPage('home')"><b>⌂</b><span data-ar="الرئيسية" data-fr="Accueil">الرئيسية</span></button>
+<button onclick="openPage('matches')"><b>⚽</b><span data-ar="المباريات" data-fr="Matchs">المباريات</span></button>
+<button onclick="openPage('tv')"><b>▶</b><span>AMS TV</span></button>
+<button onclick="openPage('photos')"><b>▧</b><span data-ar="الصور" data-fr="Photos">الصور</span></button>
+<button onclick="openPage('support')"><b>♥</b><span>Support</span></button>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-let currentLanguage='ar';
-let newsData=[];
-let matchesData=[];
-let standingsData=[];
-let videosData=[];
-let photosData=[];
+let currentLanguage='ar',newsData=[],matchesData=[],standingsData=[],videosData=[],photosData=[];
 
 function setLanguage(lang){
 currentLanguage=lang;
 document.documentElement.lang=lang;
 document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-
-document.querySelectorAll('[data-ar]').forEach(el=>{
-el.textContent=el.getAttribute('data-'+lang)||'';
-});
-
+document.querySelectorAll('[data-ar]').forEach(el=>el.textContent=el.getAttribute('data-'+lang)||'');
 document.getElementById('arBtn').classList.toggle('active',lang==='ar');
 document.getElementById('frBtn').classList.toggle('active',lang==='fr');
-
 try{localStorage.setItem('passionLanguage',lang)}catch(e){}
-
-displayNews();
-displayMatches();
-displayStandings();
-displayVideos();
-displayPhotos();
+displayNews();displayMatches();displayStandings();displayVideos();displayPhotos();
 }
 
 function showPage(id,button){
@@ -212,235 +244,134 @@ if(button)button.classList.add('active');
 window.scrollTo(0,0);
 }
 
-function openPage(id,index){
-const buttons=document.querySelectorAll('nav button');
-showPage(id,buttons[index]);
+function openPage(id,button){
+showPage(id,button);
+document.querySelectorAll('.bottom-nav button').forEach((b,i)=>b.classList.toggle('active',i===({home:0,matches:1,tv:2,photos:3,support:4}[id]??-1)));
 }
 
 function displayNews(){
-const list=document.getElementById('newsList');
-const home=document.getElementById('homeNews');
-list.innerHTML='';
-home.innerHTML='';
-
-if(newsData.length===0){
-const message=currentLanguage==='ar'?'لا توجد أخبار حاليًا.':'Aucune actualité pour le moment.';
-list.textContent=message;
-home.textContent=message;
-return;
+const list=document.getElementById('newsList'),home=document.getElementById('homeNews');
+list.innerHTML='';home.innerHTML='';
+if(!newsData.length){
+const m=currentLanguage==='ar'?'لا توجد أخبار حاليًا.':'Aucune actualité pour le moment.';
+list.textContent=m;home.textContent=m;return;
 }
-
-newsData.forEach((item,index)=>{
-const title=currentLanguage==='ar'?(item.title_ar||item.title_fr||''):(item.title_fr||item.title_ar||'');
-const content=currentLanguage==='ar'?(item.content_ar||item.content_fr||''):(item.content_fr||item.content_ar||'');
-
-const card=document.createElement('div');
-card.className='card';
-const heading=document.createElement('h3');
-heading.textContent=title||'PASSION AMS';
-const paragraph=document.createElement('p');
-paragraph.textContent=content;
-card.append(heading,paragraph);
-list.appendChild(card);
-
-if(index===0){
-const homeCard=document.createElement('div');
-homeCard.className='card';
-const homeTitle=document.createElement('h3');
-homeTitle.textContent=title||'PASSION AMS';
-const homeContent=document.createElement('p');
-homeContent.textContent=content;
-homeCard.append(homeTitle,homeContent);
-home.appendChild(homeCard);
+newsData.forEach((x,i)=>{
+const title=currentLanguage==='ar'?(x.title_ar||x.title_fr||''):(x.title_fr||x.title_ar||'');
+const content=currentLanguage==='ar'?(x.content_ar||x.content_fr||''):(x.content_fr||x.content_ar||'');
+const card=document.createElement('div');card.className='card';
+const h=document.createElement('h3');h.textContent=title||'PASSION AMS';
+const p=document.createElement('p');p.textContent=content;
+card.append(h,p);list.append(card);
+if(i<2){
+const small=document.createElement('div');small.className='news-card';
+const thumb=document.createElement('div');thumb.className='news-thumb';thumb.textContent='⚽';
+const body=document.createElement('div');
+const sh=document.createElement('h3');sh.textContent=title||'PASSION AMS';
+const sp=document.createElement('p');sp.textContent=content;
+body.append(sh,sp);small.append(thumb,body);home.append(small);
 }
 });
 }
 
-function getTeamName(item,side){
-const value=side==='home'?(item.home_team||''):(item.Away_team||item.away_team||'');
-if(value==='Association Megrine Sportive')return currentLanguage==='ar'?'جمعية مقرين':'AS Megrine';
-return value||(currentLanguage==='ar'?'غير محدد':'Non défini');
+function teamName(x,side){
+let v=side==='home'?(x.home_team||''):(x.Away_team||x.away_team||'');
+if(v==='Association Megrine Sportive')v=currentLanguage==='ar'?'جمعية مقرين':'AS Megrine';
+return v||(currentLanguage==='ar'?'غير محدد':'Non défini');
 }
 
-function createMatchCard(item,isFinished){
-const card=document.createElement('div');
-card.className='card';
-const teams=document.createElement('div');
-teams.className='match';
-
-const home=document.createElement('strong');
-home.textContent=getTeamName(item,'home');
-const middle=document.createElement('span');
-middle.className=isFinished?'score':'vs';
-middle.textContent=isFinished?(item.Score||item.score||'- : -'):'VS';
-const away=document.createElement('strong');
-away.textContent=getTeamName(item,'away');
-teams.append(home,middle,away);
-
-const date=document.createElement('p');
-date.className='date';
-date.textContent=item.match_date||item['Match date']||(currentLanguage==='ar'?'الموعد لم يحدد':'Date à définir');
-
-const status=document.createElement('p');
-status.className='match-status';
-status.textContent=isFinished?(currentLanguage==='ar'?'انتهت المباراة':'Match terminé'):(currentLanguage==='ar'?'مباراة قادمة':'Match à venir');
-
-card.append(teams,date,status);
+function matchCard(x,done){
+const card=document.createElement('div');card.className='card';
+const league=document.createElement('p');league.className='date';
+league.textContent=x.competition||'Association Megrine Sportive';
+const teams=document.createElement('div');teams.className='match';
+const h=document.createElement('strong');h.innerHTML='<div class="team-mark">🔴</div>';
+h.append(document.createTextNode(teamName(x,'home')));
+const mid=document.createElement('span');mid.className=done?'score':'vs';
+mid.textContent=done?(x.Score||x.score||'- : -'):'VS';
+const a=document.createElement('strong');a.innerHTML='<div class="team-mark">⚽</div>';
+a.append(document.createTextNode(teamName(x,'away')));
+teams.append(h,mid,a);
+const date=document.createElement('p');date.className='date';
+date.textContent=x.match_date||x['Match date']||(currentLanguage==='ar'?'الموعد لم يحدد':'Date à définir');
+const status=document.createElement('p');status.className='match-status';
+status.textContent=done?(currentLanguage==='ar'?'انتهت المباراة':'Match terminé'):(currentLanguage==='ar'?'مباراة قادمة':'Match à venir');
+card.append(league,teams,date,status);
 return card;
 }
 
 function displayMatches(){
-const upcoming=document.getElementById('upcomingMatches');
-const finished=document.getElementById('finishedMatches');
-const home=document.getElementById('homeNextMatch');
-upcoming.innerHTML='';
-finished.innerHTML='';
-home.innerHTML='';
-
-const isFinished=item=>['finished','played','completed','ended','انتهت'].includes(String(item.status||'').toLowerCase().trim());
-const upcomingList=matchesData.filter(item=>!isFinished(item));
-const finishedList=matchesData.filter(isFinished);
-
-if(upcomingList.length===0){
-const msg=currentLanguage==='ar'?'لا توجد مباريات قادمة حاليًا.':'Aucun prochain match pour le moment.';
-upcoming.textContent=msg;
-home.textContent=msg;
+const up=document.getElementById('upcomingMatches'),fin=document.getElementById('finishedMatches'),home=document.getElementById('homeNextMatch');
+up.innerHTML='';fin.innerHTML='';home.innerHTML='';
+const done=x=>['finished','played','completed','ended','انتهت'].includes(String(x.status||'').toLowerCase().trim());
+const a=matchesData.filter(x=>!done(x)),b=matchesData.filter(done);
+if(!a.length){
+const m=currentLanguage==='ar'?'لا توجد مباريات قادمة حاليًا.':'Aucun prochain match.';
+up.textContent=m;home.textContent=m;
 }else{
-upcomingList.forEach(item=>upcoming.appendChild(createMatchCard(item,false)));
-home.appendChild(createMatchCard(upcomingList[0],false));
+a.forEach(x=>up.append(matchCard(x,false)));
+home.append(matchCard(a[0],false));
+}
+if(!b.length)fin.textContent=currentLanguage==='ar'?'لا توجد نتائج مسجلة حاليًا.':'Aucun résultat.';
+else b.forEach(x=>fin.append(matchCard(x,true)));
 }
 
-if(finishedList.length===0){
-finished.textContent=currentLanguage==='ar'?'لا توجد نتائج مسجلة حاليًا.':'Aucun résultat enregistré pour le moment.';
-}else{
-finishedList.forEach(item=>finished.appendChild(createMatchCard(item,true)));
-}
-}
-
-function numberValue(value){
-const result=Number(value);
-return Number.isFinite(result)?result:0;
-}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
 
 function displayStandings(){
-const body=document.getElementById('standingsBody');
-body.innerHTML='';
-
-if(standingsData.length===0){
-const row=document.createElement('tr');
-const cell=document.createElement('td');
-cell.colSpan=7;
-cell.textContent=currentLanguage==='ar'?'لا توجد بيانات ترتيب حاليًا.':'Aucun classement disponible.';
-row.appendChild(cell);
-body.appendChild(row);
-return;
+const body=document.getElementById('standingsBody');body.innerHTML='';
+if(!standingsData.length){
+const r=document.createElement('tr'),c=document.createElement('td');
+c.colSpan=7;c.textContent=currentLanguage==='ar'?'لا توجد بيانات ترتيب حاليًا.':'Aucun classement disponible.';
+r.append(c);body.append(r);return;
 }
-
-const sorted=[...standingsData].sort((a,b)=>numberValue(a.position)-numberValue(b.position));
-
-sorted.forEach((item,index)=>{
-const row=document.createElement('tr');
-const team=item['Team name']||item.team||item.team_name||(currentLanguage==='ar'?'فريق غير محدد':'Équipe inconnue');
-const values=[
-item.position!==undefined?item.position:index+1,
-team,
-numberValue(item.Played??item.played),
-numberValue(item.Won??item.won),
-numberValue(item.Drawn??item.drawn),
-numberValue(item.Lost??item.lost),
-numberValue(item.Points??item.points)
-];
-
-values.forEach(value=>{
-const cell=document.createElement('td');
-cell.textContent=value;
-row.appendChild(cell);
-});
-body.appendChild(row);
+standingsData.slice().sort((a,b)=>num(a.position)-num(b.position)).forEach((x,i)=>{
+const r=document.createElement('tr');
+const vals=[x.position??i+1,x['Team name']||x.team||x.team_name||'—',num(x.Played??x.played),num(x.Won??x.won),num(x.Drawn??x.drawn),num(x.Lost??x.lost),num(x.Points??x.points)];
+vals.forEach(v=>{const c=document.createElement('td');c.textContent=v;r.append(c)});
+body.append(r);
 });
 }
 
 function displayVideos(){
-const list=document.getElementById('videosList');
-list.innerHTML='';
-
-if(videosData.length===0){
-list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات حاليًا.':'Aucune vidéo pour le moment.';
-return;
-}
-
-videosData.forEach(item=>{
-const id=String(item.youtube_id||'').trim();
+const list=document.getElementById('videosList');list.innerHTML='';
+if(!videosData.length){list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات حاليًا.':'Aucune vidéo.';return;}
+videosData.forEach(x=>{
+const id=String(x.youtube_id||'').trim();
 if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
-
-const card=document.createElement('div');
-card.className='card';
-
-const frame=document.createElement('iframe');
-frame.className='video-frame';
-frame.src='https://www.youtube-nocookie.com/embed/'+id;
-frame.title=item.title||'AMS TV';
-frame.loading='lazy';
-frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-frame.allowFullscreen=true;
-
-const title=document.createElement('h3');
-title.className='video-title';
-title.textContent=item.title||'AMS TV';
-
-const category=document.createElement('p');
-category.className='video-category';
-category.textContent=item.category||'AMS TV';
-
-card.append(frame,title,category);
-list.appendChild(card);
+const card=document.createElement('div');card.className='card';
+const f=document.createElement('iframe');
+f.className='video-frame';f.src='https://www.youtube-nocookie.com/embed/'+id;
+f.title=x.title||'AMS TV';f.loading='lazy';
+f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+f.allowFullscreen=true;
+const h=document.createElement('h3');h.className='video-title';h.textContent=x.title||'AMS TV';
+const p=document.createElement('p');p.className='video-category';p.textContent=x.category||'AMS TV';
+card.append(f,h,p);list.append(card);
 });
-
-if(!list.children.length){
-list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات صالحة للعرض.':'Aucune vidéo valide à afficher.';
-}
+if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات صالحة للعرض.':'Aucune vidéo valide.';
 }
 
 function displayPhotos(){
-const list=document.getElementById('photosList');
-list.innerHTML='';
-
-if(photosData.length===0){
-list.textContent=currentLanguage==='ar'?'لا توجد صور حاليًا.':'Aucune photo pour le moment.';
-return;
-}
-
-photosData.forEach(item=>{
-const url=String(item.image_url||'').trim();
+const list=document.getElementById('photosList');list.innerHTML='';
+if(!photosData.length){list.textContent=currentLanguage==='ar'?'لا توجد صور حاليًا.':'Aucune photo.';return;}
+photosData.forEach(x=>{
+const url=String(x.image_url||'').trim();
 if(!/^https?:\/\//i.test(url))return;
-
-const card=document.createElement('div');
-card.className='photo-card';
-
+const card=document.createElement('div');card.className='photo-card';
 const img=document.createElement('img');
 img.src=url;
-img.alt=currentLanguage==='ar'?(item.title_ar||'PASSION AMS'):(item.title_fr||'PASSION AMS');
+img.alt=currentLanguage==='ar'?(x.title_ar||'PASSION AMS'):(x.title_fr||'PASSION AMS');
 img.loading='lazy';
-
-const title=document.createElement('p');
-title.textContent=currentLanguage==='ar'?(item.title_ar||item.title_fr||'PASSION AMS'):(item.title_fr||item.title_ar||'PASSION AMS');
-
-card.append(img,title);
-list.appendChild(card);
+const p=document.createElement('p');
+p.textContent=currentLanguage==='ar'?(x.title_ar||x.title_fr||'PASSION AMS'):(x.title_fr||x.title_ar||'PASSION AMS');
+card.append(img,p);list.append(card);
 });
-
-if(!list.children.length){
-list.textContent=currentLanguage==='ar'?'لا توجد صور صالحة للعرض.':'Aucune photo valide à afficher.';
-}
+if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد صور صالحة للعرض.':'Aucune photo valide.';
 }
 
-try{
-const saved=localStorage.getItem('passionLanguage');
-if(saved==='fr')setLanguage('fr');
-}catch(e){}
-</script>
+try{if(localStorage.getItem('passionLanguage')==='fr')setLanguage('fr')}catch(e){}
 
-<script>
 const firebaseConfig={
 apiKey:"AIzaSyC6QBYuhOVv99tBR-mE89rvm7dx94C_o8A",
 authDomain:"passion-ams.firebaseapp.com",
@@ -454,81 +385,38 @@ measurementId:"G-L3KRZ7DWXK"
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
-function loadNews(){
-db.collection("News").onSnapshot(snapshot=>{
-newsData=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+db.collection('News').onSnapshot(s=>{
+newsData=s.docs.map(d=>({id:d.id,...d.data()}));
 newsData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayNews();
-},error=>{
-console.error("News loading error:",error);
-document.getElementById('newsList').textContent=currentLanguage==='ar'?'تعذر تحميل الأخبار.':'Impossible de charger les actualités.';
-document.getElementById('homeNews').textContent=currentLanguage==='ar'?'تعذر تحميل الأخبار.':'Impossible de charger les actualités.';
-});
-}
+},e=>{console.error(e);document.getElementById('newsList').textContent='تعذر تحميل الأخبار.'});
 
-function loadMatches(){
-db.collection("Matches").get().then(snapshot=>{
-matchesData=snapshot.docs.map(doc=>doc.data());
-displayMatches();
-}).catch(error=>console.error("Matches loading error:",error));
-}
+db.collection('Matches').get().then(s=>{
+matchesData=s.docs.map(d=>d.data());displayMatches();
+}).catch(console.error);
 
-function loadStandings(){
-db.collection("standings").get().then(snapshot=>{
-standingsData=snapshot.docs.map(doc=>doc.data());
-displayStandings();
-}).catch(error=>{
-console.error("Standings loading error:",error);
-document.getElementById('standingsBody').textContent=currentLanguage==='ar'?'تعذر تحميل الترتيب.':'Impossible de charger le classement.';
-});
-}
+db.collection('standings').get().then(s=>{
+standingsData=s.docs.map(d=>d.data());displayStandings();
+}).catch(e=>{console.error(e);document.getElementById('standingsBody').textContent='تعذر تحميل الترتيب.'});
 
-function loadVideos(){
-db.collection("Videos").onSnapshot(snapshot=>{
-videosData=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+db.collection('Videos').onSnapshot(s=>{
+videosData=s.docs.map(d=>({id:d.id,...d.data()}));
 videosData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayVideos();
-},error=>{
-console.error("Videos loading error:",error);
-document.getElementById('videosList').textContent=currentLanguage==='ar'?'تعذر تحميل الفيديوهات. تحقق من صلاحيات Firebase.':'Impossible de charger les vidéos. Vérifiez les autorisations Firebase.';
-});
-}
+},e=>{console.error(e);document.getElementById('videosList').textContent='تعذر تحميل الفيديوهات.'});
 
-function loadPhotos(){
-db.collection("Photos").onSnapshot(snapshot=>{
-photosData=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+db.collection('Photos').onSnapshot(s=>{
+photosData=s.docs.map(d=>({id:d.id,...d.data()}));
 photosData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayPhotos();
-},error=>{
-console.error("Photos loading error:",error);
-document.getElementById('photosList').textContent=currentLanguage==='ar'?'تعذر تحميل الصور. تحقق من صلاحيات Firebase.':'Impossible de charger les photos. Vérifiez les autorisations Firebase.';
-});
-}
+},e=>{console.error(e);document.getElementById('photosList').textContent='تعذر تحميل الصور.'});
 
-loadNews();
-loadMatches();
-loadStandings();
-loadVideos();
-loadPhotos();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+
+window.addEventListener('load',()=>setTimeout(()=>{
+const s=document.getElementById('splash-screen');
+if(s){s.style.opacity='0';setTimeout(()=>s.remove(),600)}
+},1600));
 </script>
-
-<script>
-if("serviceWorker" in navigator){
-window.addEventListener("load",function(){
-navigator.serviceWorker.register("./service-worker.js").catch(error=>console.error("PWA Error:",error));
-});
-}
-
-window.addEventListener("load",function(){
-setTimeout(function(){
-const splash=document.getElementById("splash-screen");
-if(splash){
-splash.style.opacity="0";
-setTimeout(()=>splash.remove(),600);
-}
-},2000);
-});
-</script>
-
 </body>
 </html>
