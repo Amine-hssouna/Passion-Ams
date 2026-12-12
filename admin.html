@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,22 +29,25 @@ button.secondary{background:#444}
 button.delete{background:#7b1118}
 #message{color:#ff9999;font-size:14px;overflow-wrap:anywhere}
 #dashboard{display:none}
-.news-item,.match-item,.standing-item,.video-item{
+.news-item,.match-item,.standing-item,.video-item,.photo-item{
   background:#252525;padding:14px;margin-top:15px;
   border-radius:10px;text-align:right;overflow-wrap:anywhere
 }
-.news-item h3,.video-item h3{color:#ff5964}
+.news-item h3,.video-item h3,.photo-item h3{color:#ff5964}
 .news-item p{white-space:pre-wrap}
 .actions{display:flex;gap:8px}
 .actions button{width:50%}
 .section-title{margin-top:30px;border-bottom:1px solid #555;padding-bottom:8px}
 .match-item strong,.standing-item strong{color:#ff5964}
 .video-item a{color:#ff5964;display:inline-block;margin:10px 0}
+.photo-item img{
+  width:100%;max-height:250px;object-fit:contain;
+  border-radius:8px;margin-top:10px;background:#111
+}
 </style>
 </head>
 
 <body>
-
 <div class="panel">
 
 <h2>PASSION AMS</h2>
@@ -135,6 +137,20 @@ button.delete{background:#7b1118}
 <h3 class="section-title">الفيديوهات المنشورة</h3>
 <div id="videosList">Chargement...</div>
 
+<!-- GALERIE PHOTOS -->
+<h3 class="section-title">📸 GALERIE PHOTOS</h3>
+<h4>إضافة صورة جديدة أو تعديلها</h4>
+
+<input id="photo_title_ar" placeholder="عنوان الصورة بالعربية">
+<input id="photo_title_fr" placeholder="Titre de la photo en français">
+<input id="photo_url" type="url" placeholder="رابط الصورة المباشر">
+
+<button id="photoSaveButton" onclick="savePhoto()">إضافة الصورة</button>
+<button class="secondary" onclick="clearPhotoForm()">إلغاء / صورة جديدة</button>
+
+<h3 class="section-title">الصور المنشورة</h3>
+<div id="photosList">Chargement...</div>
+
 <button class="secondary" onclick="logout()">Déconnexion</button>
 
 </div>
@@ -167,11 +183,13 @@ let editingId = null;
 let matchEditingId = null;
 let standingEditingId = null;
 let videoEditingId = null;
+let photoEditingId = null;
 
 let newsListener = null;
 let matchesListener = null;
 let standingsListener = null;
 let videosListener = null;
+let photosListener = null;
 
 function showMessage(text) {
   document.getElementById("message").textContent = text;
@@ -182,16 +200,19 @@ function stopListeners() {
   if (matchesListener) { matchesListener(); matchesListener = null; }
   if (standingsListener) { standingsListener(); standingsListener = null; }
   if (videosListener) { videosListener(); videosListener = null; }
+  if (photosListener) { photosListener(); photosListener = null; }
 }
 
 function openDashboard() {
   document.getElementById("login").style.display = "none";
   document.getElementById("dashboard").style.display = "block";
   showMessage("");
+
   loadNews();
   loadMatches();
   loadStandings();
   loadVideos();
+  loadPhotos();
 }
 
 function login() {
@@ -487,20 +508,24 @@ async function saveStanding() {
   }
 
   const name = document.getElementById("team_name").value.trim();
-  const position = Number(document.getElementById("team_position").value);
-  const played = Number(document.getElementById("team_played").value);
-  const won = Number(document.getElementById("team_won").value);
-  const drawn = Number(document.getElementById("team_drawn").value);
-  const lost = Number(document.getElementById("team_lost").value);
-  const points = Number(document.getElementById("team_points").value);
+  const raw = ["team_position","team_played","team_won","team_drawn","team_lost","team_points"]
+    .map(id => document.getElementById(id).value.trim());
 
+  if (!name || raw.some(v => v === "")) {
+    showMessage("أدخل اسم الفريق وجميع الأرقام.");
+    return;
+  }
+
+  const [position,played,won,drawn,lost,points] = raw.map(Number);
   const values = [position,played,won,drawn,lost,points];
 
-  if (!name || values.some(n => !Number.isInteger(n) || n < 0) || position < 1) {
-    showMessage("تحقق من اسم الفريق والأرقام والترتيب."); return;
+  if (values.some(n => !Number.isInteger(n) || n < 0) || position < 1) {
+    showMessage("تحقق من الأرقام والترتيب.");
+    return;
   }
   if (won + drawn + lost > played) {
-    showMessage("مجموع الانتصارات والتعادلات والهزائم لا يمكن أن يتجاوز عدد المباريات."); return;
+    showMessage("مجموع الانتصارات والتعادلات والهزائم لا يمكن أن يتجاوز عدد المباريات.");
+    return;
   }
 
   const data = {
@@ -763,6 +788,141 @@ async function deleteVideo(id) {
   }
 }
 
+// GALERIE PHOTOS
+function clearPhotoForm() {
+  photoEditingId = null;
+  document.getElementById("photo_title_ar").value = "";
+  document.getElementById("photo_title_fr").value = "";
+  document.getElementById("photo_url").value = "";
+  document.getElementById("photoSaveButton").textContent = "إضافة الصورة";
+}
+
+async function savePhoto() {
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    showMessage("Accès refusé.");
+    return;
+  }
+
+  const title_ar = document.getElementById("photo_title_ar").value.trim();
+  const title_fr = document.getElementById("photo_title_fr").value.trim();
+  const image_url = document.getElementById("photo_url").value.trim();
+
+  if (!title_ar || !title_fr || !image_url) {
+    showMessage("أدخل عنوان الصورة بالعربية والفرنسية ورابطها.");
+    return;
+  }
+
+  try {
+    const parsed = new URL(image_url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      throw new Error("Invalid URL");
+    }
+  } catch {
+    showMessage("أدخل رابط صورة صحيحاً يبدأ بـ https://");
+    return;
+  }
+
+  const data = {
+    title_ar,
+    title_fr,
+    image_url,
+    updated_at: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try {
+    if (photoEditingId) {
+      await db.collection("Photos").doc(photoEditingId).update(data);
+      showMessage("تم تعديل الصورة بنجاح.");
+    } else {
+      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("Photos").add(data);
+      showMessage("تمت إضافة الصورة بنجاح.");
+    }
+    clearPhotoForm();
+  } catch(error) {
+    showMessage("Erreur photos : " + error.message);
+  }
+}
+
+function loadPhotos() {
+  if (photosListener) photosListener();
+
+  photosListener = db.collection("Photos")
+    .onSnapshot(snapshot => {
+      const list = document.getElementById("photosList");
+      list.replaceChildren();
+
+      if (snapshot.empty) {
+        list.textContent = "لا توجد صور منشورة.";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const item = doc.data();
+        const card = document.createElement("div");
+        card.className = "photo-item";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title_ar || item.title_fr || "Photo";
+
+        const french = document.createElement("p");
+        french.textContent = item.title_fr || "";
+
+        const img = document.createElement("img");
+        img.src = item.image_url || "";
+        img.alt = item.title_ar || "Photo";
+        img.loading = "lazy";
+
+        img.onerror = () => {
+          img.alt = "Impossible de charger cette image";
+        };
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.className = "secondary";
+        edit.textContent = "تعديل";
+        edit.onclick = () => editPhoto(doc.id,item);
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "حذف";
+        remove.onclick = () => deletePhoto(doc.id);
+
+        actions.append(edit,remove);
+        card.append(title,french,img,actions);
+        list.appendChild(card);
+      });
+    }, error => showMessage("Erreur photos : " + error.message));
+}
+
+function editPhoto(id,item) {
+  photoEditingId = id;
+  document.getElementById("photo_title_ar").value = item.title_ar || "";
+  document.getElementById("photo_title_fr").value = item.title_fr || "";
+  document.getElementById("photo_url").value = item.image_url || "";
+  document.getElementById("photoSaveButton").textContent = "Enregistrer les modifications";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deletePhoto(id) {
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    showMessage("Accès refusé.");
+    return;
+  }
+
+  if (!confirm("هل تريد حذف هذه الصورة؟")) return;
+
+  try {
+    await db.collection("Photos").doc(id).delete();
+    showMessage("تم حذف الصورة.");
+    if (photoEditingId === id) clearPhotoForm();
+  } catch(error) {
+    showMessage("Erreur photos : " + error.message);
+  }
+}
+
 // LOGOUT
 function logout() {
   stopListeners();
@@ -772,6 +932,7 @@ function logout() {
     clearMatchForm();
     clearStandingForm();
     clearVideoForm();
+    clearPhotoForm();
 
     document.getElementById("dashboard").style.display = "none";
     document.getElementById("login").style.display = "block";
