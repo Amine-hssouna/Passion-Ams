@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#080b10">
 <title>PASSION AMS</title>
+
 <style>
 :root{--red:#e31b2b;--bg:#090c11;--panel:#151c26;--line:#293340;--muted:#aab4c0}
 *{box-sizing:border-box}
@@ -36,7 +37,8 @@ main{max-width:900px;margin:auto;padding:15px}
 .section-heading span{color:#ff5965;font-size:13px;cursor:pointer}
 .match{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:8px}
 .match strong{flex:1;overflow-wrap:anywhere;font-size:15px}
-.team-mark{width:48px;height:48px;border-radius:50%;background:#293443;border:2px solid #718096;display:grid;place-items:center;margin:0 auto 7px;font-size:20px}
+.team-mark{width:58px;height:58px;border-radius:50%;background:#293443;border:2px solid #718096;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;overflow:hidden;font-size:20px}
+.team-mark img{width:100%;height:100%;object-fit:contain;padding:4px}
 .vs{color:var(--red);font-size:25px;font-weight:bold}
 .score{font-size:22px;font-weight:bold}
 .date{text-align:center;color:var(--muted);font-size:14px;margin:12px 0 0}
@@ -80,6 +82,7 @@ footer{text-align:center;padding:24px;color:#929dab;border-top:1px solid var(--l
 }
 </style>
 </head>
+
 <body>
 
 <div id="splash-screen">
@@ -222,6 +225,7 @@ PASSION AMS © 2026
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
 let currentLanguage='ar',newsData=[],matchesData=[],standingsData=[],videosData=[],photosData=[];
 
@@ -238,7 +242,8 @@ displayNews();displayMatches();displayStandings();displayVideos();displayPhotos(
 
 function showPage(id,button){
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+const page=document.getElementById(id);
+if(page)page.classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(button)button.classList.add('active');
 window.scrollTo(0,0);
@@ -249,6 +254,7 @@ showPage(id,button);
 document.querySelectorAll('.bottom-nav button').forEach((b,i)=>b.classList.toggle('active',i===({home:0,matches:1,tv:2,photos:3,support:4}[id]??-1)));
 }
 
+/* عرض الأخبار */
 function displayNews(){
 const list=document.getElementById('newsList'),home=document.getElementById('homeNews');
 list.innerHTML='';home.innerHTML='';
@@ -274,37 +280,105 @@ body.append(sh,sp);small.append(thumb,body);home.append(small);
 });
 }
 
+/* أسماء الفرق */
 function teamName(x,side){
 let v=side==='home'?(x.home_team||''):(x.Away_team||x.away_team||'');
-if(v==='Association Megrine Sportive')v=currentLanguage==='ar'?'جمعية مقرين':'AS Megrine';
+if(v==='Association Megrine Sportive'||v==='AS Megrine'||v==='AMS')
+v=currentLanguage==='ar'?'جمعية مقرين':'AS Megrine';
 return v||(currentLanguage==='ar'?'غير محدد':'Non défini');
 }
 
+/* تحديد شعار الفريق */
+function getTeamLogo(x,side){
+const name=String(teamName(x,side)).toLowerCase();
+
+const isMegrine=
+name.includes('megrine')||
+name.includes('مقرين')||
+name==='ams';
+
+if(isMegrine){
+return 'passion_ams_192x192.png';
+}
+
+const logo=side==='home'
+?(x.home_logo||x.home_logo_url||'')
+:(x.away_logo||x.away_logo_url||'');
+
+return String(logo).trim();
+}
+
+/* إنشاء صورة الشعار */
+function createTeamMark(x,side){
+const mark=document.createElement('div');
+mark.className='team-mark';
+
+const logo=getTeamLogo(x,side);
+
+if(logo){
+const img=document.createElement('img');
+img.src=logo;
+img.alt=teamName(x,side);
+img.onerror=function(){
+mark.innerHTML='';
+mark.textContent='⚽';
+};
+mark.appendChild(img);
+}else{
+mark.textContent='⚽';
+}
+return mark;
+}
+
+/* بطاقة المباراة مع الشعارات */
 function matchCard(x,done){
-const card=document.createElement('div');card.className='card';
-const league=document.createElement('p');league.className='date';
+const card=document.createElement('div');
+card.className='card';
+
+const league=document.createElement('p');
+league.className='date';
 league.textContent=x.competition||'Association Megrine Sportive';
-const teams=document.createElement('div');teams.className='match';
-const h=document.createElement('strong');h.innerHTML='<div class="team-mark">🔴</div>';
+
+const teams=document.createElement('div');
+teams.className='match';
+
+const h=document.createElement('strong');
+h.appendChild(createTeamMark(x,'home'));
 h.append(document.createTextNode(teamName(x,'home')));
-const mid=document.createElement('span');mid.className=done?'score':'vs';
+
+const mid=document.createElement('span');
+mid.className=done?'score':'vs';
 mid.textContent=done?(x.Score||x.score||'- : -'):'VS';
-const a=document.createElement('strong');a.innerHTML='<div class="team-mark">⚽</div>';
+
+const a=document.createElement('strong');
+a.appendChild(createTeamMark(x,'away'));
 a.append(document.createTextNode(teamName(x,'away')));
+
 teams.append(h,mid,a);
-const date=document.createElement('p');date.className='date';
+
+const date=document.createElement('p');
+date.className='date';
 date.textContent=x.match_date||x['Match date']||(currentLanguage==='ar'?'الموعد لم يحدد':'Date à définir');
-const status=document.createElement('p');status.className='match-status';
+
+const status=document.createElement('p');
+status.className='match-status';
 status.textContent=done?(currentLanguage==='ar'?'انتهت المباراة':'Match terminé'):(currentLanguage==='ar'?'مباراة قادمة':'Match à venir');
+
 card.append(league,teams,date,status);
 return card;
 }
 
+/* عرض المباريات */
 function displayMatches(){
-const up=document.getElementById('upcomingMatches'),fin=document.getElementById('finishedMatches'),home=document.getElementById('homeNextMatch');
+const up=document.getElementById('upcomingMatches');
+const fin=document.getElementById('finishedMatches');
+const home=document.getElementById('homeNextMatch');
 up.innerHTML='';fin.innerHTML='';home.innerHTML='';
+
 const done=x=>['finished','played','completed','ended','انتهت'].includes(String(x.status||'').toLowerCase().trim());
-const a=matchesData.filter(x=>!done(x)),b=matchesData.filter(done);
+const a=matchesData.filter(x=>!done(x));
+const b=matchesData.filter(done);
+
 if(!a.length){
 const m=currentLanguage==='ar'?'لا توجد مباريات قادمة حاليًا.':'Aucun prochain match.';
 up.textContent=m;home.textContent=m;
@@ -312,14 +386,17 @@ up.textContent=m;home.textContent=m;
 a.forEach(x=>up.append(matchCard(x,false)));
 home.append(matchCard(a[0],false));
 }
+
 if(!b.length)fin.textContent=currentLanguage==='ar'?'لا توجد نتائج مسجلة حاليًا.':'Aucun résultat.';
 else b.forEach(x=>fin.append(matchCard(x,true)));
 }
 
 function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
 
+/* الترتيب */
 function displayStandings(){
-const body=document.getElementById('standingsBody');body.innerHTML='';
+const body=document.getElementById('standingsBody');
+body.innerHTML='';
 if(!standingsData.length){
 const r=document.createElement('tr'),c=document.createElement('td');
 c.colSpan=7;c.textContent=currentLanguage==='ar'?'لا توجد بيانات ترتيب حاليًا.':'Aucun classement disponible.';
@@ -333,6 +410,7 @@ body.append(r);
 });
 }
 
+/* الفيديوهات */
 function displayVideos(){
 const list=document.getElementById('videosList');list.innerHTML='';
 if(!videosData.length){list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات حاليًا.':'Aucune vidéo.';return;}
@@ -352,6 +430,7 @@ card.append(f,h,p);list.append(card);
 if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد فيديوهات صالحة للعرض.':'Aucune vidéo valide.';
 }
 
+/* الصور */
 function displayPhotos(){
 const list=document.getElementById('photosList');list.innerHTML='';
 if(!photosData.length){list.textContent=currentLanguage==='ar'?'لا توجد صور حاليًا.':'Aucune photo.';return;}
@@ -370,8 +449,12 @@ card.append(img,p);list.append(card);
 if(!list.children.length)list.textContent=currentLanguage==='ar'?'لا توجد صور صالحة للعرض.':'Aucune photo valide.';
 }
 
-try{if(localStorage.getItem('passionLanguage')==='fr')setLanguage('fr')}catch(e){}
+/* اللغة المحفوظة */
+try{
+if(localStorage.getItem('passionLanguage')==='fr')setLanguage('fr');
+}catch(e){}
 
+/* Firebase */
 const firebaseConfig={
 apiKey:"AIzaSyC6QBYuhOVv99tBR-mE89rvm7dx94C_o8A",
 authDomain:"passion-ams.firebaseapp.com",
@@ -385,37 +468,50 @@ measurementId:"G-L3KRZ7DWXK"
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
+/* الأخبار */
 db.collection('News').onSnapshot(s=>{
 newsData=s.docs.map(d=>({id:d.id,...d.data()}));
 newsData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayNews();
 },e=>{console.error(e);document.getElementById('newsList').textContent='تعذر تحميل الأخبار.'});
 
-db.collection('Matches').get().then(s=>{
-matchesData=s.docs.map(d=>d.data());displayMatches();
-}).catch(console.error);
+/* المباريات */
+db.collection('Matches').onSnapshot(s=>{
+matchesData=s.docs.map(d=>({id:d.id,...d.data()}));
+displayMatches();
+},e=>{console.error(e);document.getElementById('upcomingMatches').textContent='تعذر تحميل المباريات.'});
 
+/* الترتيب */
 db.collection('standings').get().then(s=>{
 standingsData=s.docs.map(d=>d.data());displayStandings();
 }).catch(e=>{console.error(e);document.getElementById('standingsBody').textContent='تعذر تحميل الترتيب.'});
 
+/* الفيديوهات */
 db.collection('Videos').onSnapshot(s=>{
 videosData=s.docs.map(d=>({id:d.id,...d.data()}));
 videosData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayVideos();
 },e=>{console.error(e);document.getElementById('videosList').textContent='تعذر تحميل الفيديوهات.'});
 
+/* الصور */
 db.collection('Photos').onSnapshot(s=>{
 photosData=s.docs.map(d=>({id:d.id,...d.data()}));
 photosData.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
 displayPhotos();
 },e=>{console.error(e);document.getElementById('photosList').textContent='تعذر تحميل الصور.'});
 
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+/* PWA */
+if('serviceWorker'in navigator){
+window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+}
 
+/* شاشة البداية */
 window.addEventListener('load',()=>setTimeout(()=>{
 const s=document.getElementById('splash-screen');
-if(s){s.style.opacity='0';setTimeout(()=>s.remove(),600)}
+if(s){
+s.style.opacity='0';
+setTimeout(()=>s.remove(),600);
+}
 },1600));
 </script>
 </body>
