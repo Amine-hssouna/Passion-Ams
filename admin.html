@@ -1,38 +1,26 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PASSION AMS - Administration</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:20px 0;background:#090909;color:white;
-  font-family:Arial,sans-serif;min-height:100vh
-}
-.panel{
-  background:#171717;padding:22px;border-radius:15px;
-  width:92%;max-width:600px;margin:25px auto;
-  text-align:center;border-top:4px solid #b5121b
-}
+body{margin:0;padding:20px 0;background:#090909;color:white;font-family:Arial,sans-serif;min-height:100vh}
+.panel{background:#171717;padding:22px;border-radius:15px;width:92%;max-width:600px;margin:25px auto;text-align:center;border-top:4px solid #b5121b}
 h2{color:#e21b2d}
-input,textarea,select,button{
-  width:100%;padding:13px;margin-top:12px;
-  border-radius:8px;border:0;font-family:Arial,sans-serif;font-size:15px
-}
+input,textarea,select,button{width:100%;padding:13px;margin-top:12px;border-radius:8px;border:0;font-family:Arial,sans-serif;font-size:15px}
 input,textarea,select{background:#292929;color:white}
 textarea{min-height:90px;resize:vertical}
 button{background:#b5121b;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 button.secondary{background:#444}
 button.delete{background:#7b1118}
 #message{color:#ff9999;font-size:14px;overflow-wrap:anywhere}
 #dashboard{display:none}
-.news-item,.match-item,.standing-item,.video-item,.photo-item{
-  background:#252525;padding:14px;margin-top:15px;
-  border-radius:10px;text-align:right;overflow-wrap:anywhere
-}
+.news-item,.match-item,.standing-item,.video-item,.photo-item{background:#252525;padding:14px;margin-top:15px;border-radius:10px;text-align:right;overflow-wrap:anywhere}
 .news-item h3,.video-item h3,.photo-item h3{color:#ff5964}
 .news-item p{white-space:pre-wrap}
 .actions{display:flex;gap:8px}
@@ -40,16 +28,13 @@ button.delete{background:#7b1118}
 .section-title{margin-top:30px;border-bottom:1px solid #555;padding-bottom:8px}
 .match-item strong,.standing-item strong{color:#ff5964}
 .video-item a{color:#ff5964;display:inline-block;margin:10px 0}
-.photo-item img{
-  width:100%;max-height:250px;object-fit:contain;
-  border-radius:8px;margin-top:10px;background:#111
-}
+.photo-item img{width:100%;max-height:250px;object-fit:contain;border-radius:8px;margin-top:10px;background:#111}
+.preview{width:110px;height:110px;object-fit:contain;margin:12px auto;background:white;border-radius:50%;padding:5px;display:none}
+.field-label{display:block;text-align:right;margin-top:14px;color:#ddd}
 </style>
 </head>
-
 <body>
 <div class="panel">
-
 <h2>PASSION AMS</h2>
 <p>Administration</p>
 
@@ -60,48 +45,41 @@ button.delete{background:#7b1118}
 </div>
 
 <div id="dashboard">
-
 <h3>Bienvenue, administrateur</h3>
 
-<!-- NEWS -->
 <h3 class="section-title">Gestion des actualités</h3>
 <h4>Ajouter / Modifier un article</h4>
-
 <input id="title_ar" placeholder="عنوان الخبر بالعربية">
 <textarea id="content_ar" placeholder="محتوى الخبر بالعربية"></textarea>
 <input id="title_fr" placeholder="Titre de l'article en français">
 <textarea id="content_fr" placeholder="Contenu de l'article en français"></textarea>
-
 <button id="saveButton" onclick="saveNews()">Publier le خبر</button>
 <button class="secondary" onclick="clearForm()">Annuler / Nouveau خبر</button>
-
 <h3 class="section-title">الأخبار المنشورة</h3>
 <div id="newsList">Chargement...</div>
 
-<!-- MATCHES -->
 <h3 class="section-title">Gestion des matchs</h3>
 <h4>Ajouter / Modifier un match</h4>
-
 <input id="match_opponent" placeholder="اسم الفريق المنافس">
-<label for="match_date">تاريخ المباراة:</label>
+
+<label class="field-label" for="match_logo_file">شعار الفريق المنافس من الهاتف:</label>
+<input id="match_logo_file" type="file" accept="image/*">
+<img id="match_logo_preview" class="preview" alt="معاينة شعار المنافس">
+
+<label class="field-label" for="match_date">تاريخ المباراة:</label>
 <input id="match_date" type="date">
 <input id="match_score" placeholder="النتيجة مثال: 2 - 1">
-
 <select id="match_status">
 <option value="upcoming">مباراة قادمة</option>
 <option value="finished">مباراة انتهت</option>
 </select>
-
 <button id="matchSaveButton" onclick="saveMatch()">إضافة المباراة</button>
 <button class="secondary" onclick="clearMatchForm()">إلغاء / مباراة جديدة</button>
-
 <h3 class="section-title">المباريات المسجلة</h3>
 <div id="matchesList">Chargement...</div>
 
-<!-- STANDINGS -->
 <h3 class="section-title">Gestion du classement</h3>
 <h4>Ajouter / Modifier une équipe</h4>
-
 <input id="team_name" placeholder="اسم الفريق">
 <input id="team_position" type="number" min="1" step="1" placeholder="الترتيب">
 <input id="team_played" type="number" min="0" step="1" placeholder="المباريات">
@@ -109,20 +87,15 @@ button.delete{background:#7b1118}
 <input id="team_drawn" type="number" min="0" step="1" placeholder="التعادلات">
 <input id="team_lost" type="number" min="0" step="1" placeholder="الهزائم">
 <input id="team_points" type="number" min="0" step="1" placeholder="النقاط">
-
 <button id="standingSaveButton" onclick="saveStanding()">إضافة الفريق</button>
 <button class="secondary" onclick="clearStandingForm()">إلغاء / فريق جديد</button>
-
 <h3 class="section-title">الترتيب المسجل</h3>
 <div id="standingsList">Chargement...</div>
 
-<!-- PASSION AMS TV -->
 <h3 class="section-title">📺 PASSION AMS TV</h3>
 <h4>إضافة فيديو جديد أو تعديله</h4>
-
 <input id="video_title" placeholder="عنوان الفيديو">
 <input id="video_url" type="url" placeholder="رابط YouTube">
-
 <select id="video_category">
 <option value="highlights">ملخصات المباريات</option>
 <option value="goals">الأهداف</option>
@@ -130,817 +103,488 @@ button.delete{background:#7b1118}
 <option value="interviews">التصريحات</option>
 <option value="fans">الجماهير</option>
 </select>
-
 <button id="videoSaveButton" onclick="saveVideo()">إضافة الفيديو</button>
 <button class="secondary" onclick="clearVideoForm()">إلغاء / فيديو جديد</button>
-
 <h3 class="section-title">الفيديوهات المنشورة</h3>
 <div id="videosList">Chargement...</div>
 
-<!-- GALERIE PHOTOS -->
 <h3 class="section-title">📸 GALERIE PHOTOS</h3>
 <h4>إضافة صورة جديدة أو تعديلها</h4>
-
 <input id="photo_title_ar" placeholder="عنوان الصورة بالعربية">
 <input id="photo_title_fr" placeholder="Titre de la photo en français">
 <input id="photo_url" type="url" placeholder="رابط الصورة المباشر">
-
 <button id="photoSaveButton" onclick="savePhoto()">إضافة الصورة</button>
 <button class="secondary" onclick="clearPhotoForm()">إلغاء / صورة جديدة</button>
-
 <h3 class="section-title">الصور المنشورة</h3>
 <div id="photosList">Chargement...</div>
 
 <button class="secondary" onclick="logout()">Déconnexion</button>
-
 </div>
-
 <p id="message"></p>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyC6QBYuhOVv99tBR-mE89rvm7dx94C_o8A",
-  authDomain: "passion-ams.firebaseapp.com",
-  projectId: "passion-ams",
-  storageBucket: "passion-ams.firebasestorage.app",
-  messagingSenderId: "331591442240",
-  appId: "1:331591442240:web:23943da606e8793dcea4a5",
-  measurementId: "G-L3KRZ7DWXK"
+  apiKey:"AIzaSyC6QBYuhOVv99tBR-mE89rvm7dx94C_o8A",
+  authDomain:"passion-ams.firebaseapp.com",
+  projectId:"passion-ams",
+  storageBucket:"passion-ams.firebasestorage.app",
+  messagingSenderId:"331591442240",
+  appId:"1:331591442240:web:23943da606e8793dcea4a5",
+  measurementId:"G-L3KRZ7DWXK"
 };
 
 firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const storage=firebase.storage();
+const ADMIN_UID="brNGfJj4v6eWLDlB9PnWv7soxHB2";
 
-const auth = firebase.auth();
-const db = firebase.firestore();
-const ADMIN_UID = "brNGfJj4v6eWLDlB9PnWv7soxHB2";
+let editingId=null,matchEditingId=null,standingEditingId=null,videoEditingId=null,photoEditingId=null;
+let matchLogoUrl="";
+let newsListener=null,matchesListener=null,standingsListener=null,videosListener=null,photosListener=null;
 
-let editingId = null;
-let matchEditingId = null;
-let standingEditingId = null;
-let videoEditingId = null;
-let photoEditingId = null;
+function showMessage(text){document.getElementById("message").textContent=text;}
 
-let newsListener = null;
-let matchesListener = null;
-let standingsListener = null;
-let videosListener = null;
-let photosListener = null;
-
-function showMessage(text) {
-  document.getElementById("message").textContent = text;
+function stopListeners(){
+  [newsListener,matchesListener,standingsListener,videosListener,photosListener].forEach(fn=>{if(fn)fn();});
+  newsListener=matchesListener=standingsListener=videosListener=photosListener=null;
 }
 
-function stopListeners() {
-  if (newsListener) { newsListener(); newsListener = null; }
-  if (matchesListener) { matchesListener(); matchesListener = null; }
-  if (standingsListener) { standingsListener(); standingsListener = null; }
-  if (videosListener) { videosListener(); videosListener = null; }
-  if (photosListener) { photosListener(); photosListener = null; }
-}
-
-function openDashboard() {
-  document.getElementById("login").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
+function openDashboard(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
   showMessage("");
-
-  loadNews();
-  loadMatches();
-  loadStandings();
-  loadVideos();
-  loadPhotos();
+  loadNews();loadMatches();loadStandings();loadVideos();loadPhotos();
 }
 
-function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) {
-    showMessage("Entrez votre e-mail et mot de passe.");
-    return;
-  }
-
+function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||!password){showMessage("Entrez votre e-mail et mot de passe.");return;}
   showMessage("Connexion en cours...");
-
-  auth.signInWithEmailAndPassword(email,password)
-    .then(result => {
-      if (result.user.uid !== ADMIN_UID) {
-        return auth.signOut().then(() => {
-          throw new Error("Compte non autorisé.");
-        });
-      }
-    })
-    .catch(error => showMessage("Erreur : " + error.message));
+  auth.signInWithEmailAndPassword(email,password).then(result=>{
+    if(result.user.uid!==ADMIN_UID){
+      return auth.signOut().then(()=>{throw new Error("Compte non autorisé.");});
+    }
+  }).catch(error=>showMessage("Erreur : "+error.message));
 }
 
-auth.onAuthStateChanged(user => {
-  if (user && user.uid === ADMIN_UID) {
-    openDashboard();
-  } else {
+auth.onAuthStateChanged(user=>{
+  if(user&&user.uid===ADMIN_UID)openDashboard();
+  else{
     stopListeners();
-    document.getElementById("dashboard").style.display = "none";
-    document.getElementById("login").style.display = "block";
-    if (user) auth.signOut();
+    document.getElementById("dashboard").style.display="none";
+    document.getElementById("login").style.display="block";
+    if(user)auth.signOut();
   }
 });
 
 // NEWS
-function clearForm() {
-  editingId = null;
-  ["title_ar","content_ar","title_fr","content_fr"].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-  document.getElementById("saveButton").textContent = "Publier le خبر";
+function clearForm(){
+  editingId=null;
+  ["title_ar","content_ar","title_fr","content_fr"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("saveButton").textContent="Publier le خبر";
 }
 
-async function saveNews() {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-
-  const data = {
-    title_ar: document.getElementById("title_ar").value.trim(),
-    content_ar: document.getElementById("content_ar").value.trim(),
-    title_fr: document.getElementById("title_fr").value.trim(),
-    content_fr: document.getElementById("content_fr").value.trim(),
-    updated_at: firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  if (!data.title_ar || !data.content_ar || !data.title_fr || !data.content_fr) {
-    showMessage("Remplissez tous les champs."); return;
-  }
-
-  try {
-    if (editingId) {
-      await db.collection("News").doc(editingId).update(data);
-      showMessage("Article modifié avec succès !");
-    } else {
-      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("News").add(data);
-      showMessage("Article publié avec succès !");
-    }
-    clearForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
-}
-
-function loadNews() {
-  if (newsListener) newsListener();
-
-  newsListener = db.collection("News").onSnapshot(snapshot => {
-    const list = document.getElementById("newsList");
-    list.replaceChildren();
-
-    if (snapshot.empty) {
-      list.textContent = "Aucun article.";
-      return;
-    }
-
-    snapshot.forEach(doc => {
-      const item = doc.data();
-      const card = document.createElement("div");
-      card.className = "news-item";
-
-      const title = document.createElement("h3");
-      title.textContent = item.title_ar || item.title_fr || "Sans titre";
-
-      const content = document.createElement("p");
-      content.textContent = item.content_ar || "";
-
-      const french = document.createElement("p");
-      french.textContent = item.title_fr || "";
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const edit = document.createElement("button");
-      edit.textContent = "Modifier";
-      edit.className = "secondary";
-      edit.onclick = () => editNews(doc.id,item);
-
-      const remove = document.createElement("button");
-      remove.textContent = "Supprimer";
-      remove.className = "delete";
-      remove.onclick = () => deleteNews(doc.id);
-
-      actions.append(edit,remove);
-      card.append(title,content,french,actions);
-      list.appendChild(card);
-    });
-  }, error => showMessage("Erreur de chargement : " + error.message));
-}
-
-function editNews(id,item) {
-  editingId = id;
-  document.getElementById("title_ar").value = item.title_ar || "";
-  document.getElementById("content_ar").value = item.content_ar || "";
-  document.getElementById("title_fr").value = item.title_fr || "";
-  document.getElementById("content_fr").value = item.content_fr || "";
-  document.getElementById("saveButton").textContent = "Enregistrer les modifications";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function deleteNews(id) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-  if (!confirm("Voulez-vous vraiment supprimer cet article ?")) return;
-
-  try {
-    await db.collection("News").doc(id).delete();
-    showMessage("Article supprimé.");
-    if (editingId === id) clearForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
-}
-
-// MATCHES
-function clearMatchForm() {
-  matchEditingId = null;
-  document.getElementById("match_opponent").value = "";
-  document.getElementById("match_date").value = "";
-  document.getElementById("match_score").value = "";
-  document.getElementById("match_status").value = "upcoming";
-  document.getElementById("matchSaveButton").textContent = "إضافة المباراة";
-}
-
-async function saveMatch() {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-
-  const opponent = document.getElementById("match_opponent").value.trim();
-  const date = document.getElementById("match_date").value;
-  const score = document.getElementById("match_score").value.trim();
-  const status = document.getElementById("match_status").value;
-
-  if (!opponent || !date) {
-    showMessage("أدخل اسم الفريق المنافس وتاريخ المباراة."); return;
-  }
-  if (status === "finished" && !score) {
-    showMessage("أدخل نتيجة المباراة المنتهية."); return;
-  }
-
-  const data = {
-    home_team:"Association Megrine Sportive",
-    away_team:opponent,
-    match_date:date,
-    score:score,
-    status:status,
+async function saveNews(){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  const data={
+    title_ar:document.getElementById("title_ar").value.trim(),
+    content_ar:document.getElementById("content_ar").value.trim(),
+    title_fr:document.getElementById("title_fr").value.trim(),
+    content_fr:document.getElementById("content_fr").value.trim(),
     updated_at:firebase.firestore.FieldValue.serverTimestamp()
   };
-
-  try {
-    if (matchEditingId) {
-      await db.collection("Matches").doc(matchEditingId).update(data);
-      showMessage("تم تعديل المباراة بنجاح.");
-    } else {
-      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("Matches").add(data);
-      showMessage("تمت إضافة المباراة بنجاح.");
-    }
-    clearMatchForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
+  if(!data.title_ar||!data.content_ar||!data.title_fr||!data.content_fr){showMessage("Remplissez tous les champs.");return;}
+  try{
+    if(editingId){await db.collection("News").doc(editingId).update(data);showMessage("Article modifié avec succès !");}
+    else{data.created_at=firebase.firestore.FieldValue.serverTimestamp();await db.collection("News").add(data);showMessage("Article publié avec succès !");}
+    clearForm();
+  }catch(error){showMessage("Erreur : "+error.message);}
 }
 
-function loadMatches() {
-  if (matchesListener) matchesListener();
-
-  matchesListener = db.collection("Matches").onSnapshot(snapshot => {
-    const list = document.getElementById("matchesList");
-    list.replaceChildren();
-
-    if (snapshot.empty) {
-      list.textContent = "لا توجد مباريات مسجلة.";
-      return;
-    }
-
-    snapshot.forEach(doc => {
-      const item = doc.data();
-      const opponent = item.away_team || item.Away_team || "";
-      const date = item.match_date || item["Match date"] || "";
-      const score = item.score || item.Score || "";
-      const status = String(item.status || item.Staut || "").toLowerCase();
-      const finished = ["finished","played","completed","ended","انتهت"].includes(status);
-
-      const card = document.createElement("div");
-      card.className = "match-item";
-
-      const title = document.createElement("p");
-      const strong = document.createElement("strong");
-      strong.textContent = "Association Megrine Sportive";
-      title.appendChild(strong);
-
-      const info = document.createElement("p");
-      info.textContent = "المنافس: " + opponent + " | التاريخ: " + date +
-        " | النتيجة: " + (score || "لم تلعب بعد") +
-        " | الحالة: " + (finished ? "انتهت" : "قادمة");
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const edit = document.createElement("button");
-      edit.className = "secondary";
-      edit.textContent = "تعديل";
-      edit.onclick = () => editMatch(doc.id,item);
-
-      const remove = document.createElement("button");
-      remove.className = "delete";
-      remove.textContent = "حذف";
-      remove.onclick = () => deleteMatch(doc.id);
-
-      actions.append(edit,remove);
-      card.append(title,info,actions);
-      list.appendChild(card);
+function loadNews(){
+  if(newsListener)newsListener();
+  newsListener=db.collection("News").onSnapshot(snapshot=>{
+    const list=document.getElementById("newsList");list.replaceChildren();
+    if(snapshot.empty){list.textContent="Aucun article.";return;}
+    snapshot.forEach(doc=>{
+      const item=doc.data(),card=document.createElement("div");card.className="news-item";
+      const title=document.createElement("h3");title.textContent=item.title_ar||item.title_fr||"Sans titre";
+      const content=document.createElement("p");content.textContent=item.content_ar||"";
+      const french=document.createElement("p");french.textContent=item.title_fr||"";
+      const actions=document.createElement("div");actions.className="actions";
+      const edit=document.createElement("button");edit.textContent="Modifier";edit.className="secondary";edit.onclick=()=>editNews(doc.id,item);
+      const remove=document.createElement("button");remove.textContent="Supprimer";remove.className="delete";remove.onclick=()=>deleteNews(doc.id);
+      actions.append(edit,remove);card.append(title,content,french,actions);list.appendChild(card);
     });
-  }, error => showMessage("Erreur de chargement des matchs : " + error.message));
+  },error=>showMessage("Erreur de chargement : "+error.message));
 }
 
-function editMatch(id,item) {
-  matchEditingId = id;
-  document.getElementById("match_opponent").value = item.away_team || item.Away_team || "";
-  document.getElementById("match_date").value = item.match_date || item["Match date"] || "";
-  document.getElementById("match_score").value = item.score || item.Score || "";
-
-  const status = String(item.status || item.Staut || "").toLowerCase();
-  document.getElementById("match_status").value =
-    ["finished","played","completed","ended","انتهت"].includes(status) ? "finished" : "upcoming";
-
-  document.getElementById("matchSaveButton").textContent = "Enregistrer les modifications";
+function editNews(id,item){
+  editingId=id;
+  document.getElementById("title_ar").value=item.title_ar||"";
+  document.getElementById("content_ar").value=item.content_ar||"";
+  document.getElementById("title_fr").value=item.title_fr||"";
+  document.getElementById("content_fr").value=item.content_fr||"";
+  document.getElementById("saveButton").textContent="Enregistrer les modifications";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function deleteMatch(id) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-  if (!confirm("هل تريد حذف هذه المباراة؟")) return;
+async function deleteNews(id){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  if(!confirm("Voulez-vous vraiment supprimer cet article ?"))return;
+  try{await db.collection("News").doc(id).delete();showMessage("Article supprimé.");if(editingId===id)clearForm();}
+  catch(error){showMessage("Erreur : "+error.message);}
+}
 
-  try {
-    await db.collection("Matches").doc(id).delete();
-    showMessage("تم حذف المباراة.");
-    if (matchEditingId === id) clearMatchForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
+// MATCHES - رفع شعار المنافس
+const logoInput=document.getElementById("match_logo_file");
+const logoPreview=document.getElementById("match_logo_preview");
+
+logoInput.addEventListener("change",()=>{
+  const file=logoInput.files[0];
+  if(!file){logoPreview.style.display="none";return;}
+  if(!file.type.startsWith("image/")){
+    showMessage("اختر ملف صورة صالحاً.");
+    logoInput.value="";logoPreview.style.display="none";return;
   }
+  if(file.size>5*1024*1024){
+    showMessage("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
+    logoInput.value="";logoPreview.style.display="none";return;
+  }
+  const localUrl=URL.createObjectURL(file);
+  logoPreview.src=localUrl;
+  logoPreview.style.display="block";
+});
+
+function clearMatchForm(){
+  matchEditingId=null;matchLogoUrl="";
+  document.getElementById("match_opponent").value="";
+  document.getElementById("match_date").value="";
+  document.getElementById("match_score").value="";
+  document.getElementById("match_status").value="upcoming";
+  logoInput.value="";
+  logoPreview.removeAttribute("src");logoPreview.style.display="none";
+  document.getElementById("matchSaveButton").textContent="إضافة المباراة";
+}
+
+async function saveMatch(){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  const opponent=document.getElementById("match_opponent").value.trim();
+  const date=document.getElementById("match_date").value;
+  const score=document.getElementById("match_score").value.trim();
+  const status=document.getElementById("match_status").value;
+  const file=logoInput.files[0];
+
+  if(!opponent||!date){showMessage("أدخل اسم الفريق المنافس وتاريخ المباراة.");return;}
+  if(status==="finished"&&!score){showMessage("أدخل نتيجة المباراة المنتهية.");return;}
+  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){
+    showMessage("اختر صورة صالحة لا يتجاوز حجمها 5 ميغابايت.");return;
+  }
+
+  const button=document.getElementById("matchSaveButton");
+  button.disabled=true;button.textContent="جاري الحفظ...";
+
+  try{
+    let logoUrl=matchLogoUrl;
+    if(file){
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path="team-logos/"+Date.now()+"_"+safeName;
+      const upload=await storage.ref().child(path).put(file);
+      logoUrl=await upload.ref.getDownloadURL();
+    }
+
+    const data={
+      home_team:"Association Megrine Sportive",
+      away_team:opponent,
+      away_logo_url:logoUrl||"",
+      match_date:date,
+      score:score,
+      status:status,
+      updated_at:firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if(matchEditingId){
+      await db.collection("Matches").doc(matchEditingId).update(data);
+      showMessage("تم تعديل المباراة وشعار الفريق بنجاح.");
+    }else{
+      data.created_at=firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("Matches").add(data);
+      showMessage("تمت إضافة المباراة وشعارها بنجاح.");
+    }
+    clearMatchForm();
+  }catch(error){
+    showMessage("خطأ أثناء حفظ المباراة أو الشعار: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent=matchEditingId?"Enregistrer les modifications":"إضافة المباراة";
+  }
+}
+
+function loadMatches(){
+  if(matchesListener)matchesListener();
+  matchesListener=db.collection("Matches").onSnapshot(snapshot=>{
+    const list=document.getElementById("matchesList");list.replaceChildren();
+    if(snapshot.empty){list.textContent="لا توجد مباريات مسجلة.";return;}
+    snapshot.forEach(doc=>{
+      const item=doc.data();
+      const opponent=item.away_team||item.Away_team||"";
+      const date=item.match_date||item["Match date"]||"";
+      const score=item.score||item.Score||"";
+      const status=String(item.status||item.Staut||"").toLowerCase();
+      const finished=["finished","played","completed","ended","انتهت"].includes(status);
+      const card=document.createElement("div");card.className="match-item";
+      const title=document.createElement("p");
+      const strong=document.createElement("strong");strong.textContent="Association Megrine Sportive";title.appendChild(strong);
+      const info=document.createElement("p");
+      info.textContent="المنافس: "+opponent+" | التاريخ: "+date+" | النتيجة: "+(score||"لم تلعب بعد")+" | الحالة: "+(finished?"انتهت":"قادمة");
+      if(item.away_logo_url||item.away_logo){
+        const img=document.createElement("img");img.src=item.away_logo_url||item.away_logo;
+        img.alt="شعار "+opponent;img.style.cssText="width:65px;height:65px;object-fit:contain;background:white;border-radius:50%;padding:4px";
+        card.appendChild(img);
+      }
+      const actions=document.createElement("div");actions.className="actions";
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editMatch(doc.id,item);
+      const remove=document.createElement("button");remove.className="delete";remove.textContent="حذف";remove.onclick=()=>deleteMatch(doc.id);
+      actions.append(edit,remove);card.append(title,info,actions);list.appendChild(card);
+    });
+  },error=>showMessage("Erreur de chargement des matchs : "+error.message));
+}
+
+function editMatch(id,item){
+  matchEditingId=id;
+  document.getElementById("match_opponent").value=item.away_team||item.Away_team||"";
+  document.getElementById("match_date").value=item.match_date||item["Match date"]||"";
+  document.getElementById("match_score").value=item.score||item.Score||"";
+  const status=String(item.status||item.Staut||"").toLowerCase();
+  document.getElementById("match_status").value=["finished","played","completed","ended","انتهت"].includes(status)?"finished":"upcoming";
+  matchLogoUrl=item.away_logo_url||item.away_logo||"";
+  logoInput.value="";
+  if(matchLogoUrl){logoPreview.src=matchLogoUrl;logoPreview.style.display="block";}
+  else{logoPreview.removeAttribute("src");logoPreview.style.display="none";}
+  document.getElementById("matchSaveButton").textContent="Enregistrer les modifications";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteMatch(id){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  if(!confirm("هل تريد حذف هذه المباراة؟"))return;
+  try{await db.collection("Matches").doc(id).delete();showMessage("تم حذف المباراة.");if(matchEditingId===id)clearMatchForm();}
+  catch(error){showMessage("Erreur : "+error.message);}
 }
 
 // STANDINGS
-function clearStandingForm() {
-  standingEditingId = null;
-  ["team_name","team_position","team_played","team_won","team_drawn","team_lost","team_points"].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-  document.getElementById("standingSaveButton").textContent = "إضافة الفريق";
+function clearStandingForm(){
+  standingEditingId=null;
+  ["team_name","team_position","team_played","team_won","team_drawn","team_lost","team_points"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("standingSaveButton").textContent="إضافة الفريق";
 }
 
-async function saveStanding() {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-
-  const name = document.getElementById("team_name").value.trim();
-  const raw = ["team_position","team_played","team_won","team_drawn","team_lost","team_points"]
-    .map(id => document.getElementById(id).value.trim());
-
-  if (!name || raw.some(v => v === "")) {
-    showMessage("أدخل اسم الفريق وجميع الأرقام.");
-    return;
-  }
-
-  const [position,played,won,drawn,lost,points] = raw.map(Number);
-  const values = [position,played,won,drawn,lost,points];
-
-  if (values.some(n => !Number.isInteger(n) || n < 0) || position < 1) {
-    showMessage("تحقق من الأرقام والترتيب.");
-    return;
-  }
-  if (won + drawn + lost > played) {
-    showMessage("مجموع الانتصارات والتعادلات والهزائم لا يمكن أن يتجاوز عدد المباريات.");
-    return;
-  }
-
-  const data = {
-    "Team name":name,
-    "Played":played,
-    "Won":won,
-    "Drawn":drawn,
-    "Lost":lost,
-    "Points":points,
-    position:position,
-    updated_at:firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  try {
-    if (standingEditingId) {
-      await db.collection("standings").doc(standingEditingId).update(data);
-      showMessage("تم تعديل ترتيب الفريق.");
-    } else {
-      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("standings").add(data);
-      showMessage("تمت إضافة الفريق إلى الترتيب.");
-    }
+async function saveStanding(){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  const name=document.getElementById("team_name").value.trim();
+  const raw=["team_position","team_played","team_won","team_drawn","team_lost","team_points"].map(id=>document.getElementById(id).value.trim());
+  if(!name||raw.some(v=>v==="")){showMessage("أدخل اسم الفريق وجميع الأرقام.");return;}
+  const [position,played,won,drawn,lost,points]=raw.map(Number);
+  if([position,played,won,drawn,lost,points].some(n=>!Number.isInteger(n)||n<0)||position<1){showMessage("تحقق من الأرقام والترتيب.");return;}
+  if(won+drawn+lost>played){showMessage("مجموع الانتصارات والتعادلات والهزائم لا يمكن أن يتجاوز عدد المباريات.");return;}
+  const data={"Team name":name,"Played":played,"Won":won,"Drawn":drawn,"Lost":lost,"Points":points,position,updated_at:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    if(standingEditingId){await db.collection("standings").doc(standingEditingId).update(data);showMessage("تم تعديل ترتيب الفريق.");}
+    else{data.created_at=firebase.firestore.FieldValue.serverTimestamp();await db.collection("standings").add(data);showMessage("تمت إضافة الفريق إلى الترتيب.");}
     clearStandingForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
+  }catch(error){showMessage("Erreur : "+error.message);}
 }
 
-function loadStandings() {
-  if (standingsListener) standingsListener();
-
-  standingsListener = db.collection("standings").onSnapshot(snapshot => {
-    const list = document.getElementById("standingsList");
-    list.replaceChildren();
-
-    if (snapshot.empty) {
-      list.textContent = "لا توجد فرق مسجلة.";
-      return;
-    }
-
-    const docs = snapshot.docs.slice().sort((a,b) =>
-      Number(a.data().position || 999) - Number(b.data().position || 999)
-    );
-
-    docs.forEach(doc => {
-      const item = doc.data();
-      const card = document.createElement("div");
-      card.className = "standing-item";
-
-      const title = document.createElement("p");
-      const strong = document.createElement("strong");
-      strong.textContent = (item.position || "-") + ". " +
-        (item["Team name"] || item.team || item.team_name || "فريق");
-      title.appendChild(strong);
-
-      const info = document.createElement("p");
-      info.textContent = "لعب: " + (item.Played ?? item.played ?? 0) +
-        " | فاز: " + (item.Won ?? item.won ?? 0) +
-        " | تعادل: " + (item.Drawn ?? item.drawn ?? 0) +
-        " | خسر: " + (item.Lost ?? item.lost ?? 0) +
-        " | النقاط: " + (item.Points ?? item.points ?? 0);
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const edit = document.createElement("button");
-      edit.className = "secondary";
-      edit.textContent = "تعديل";
-      edit.onclick = () => editStanding(doc.id,item);
-
-      const remove = document.createElement("button");
-      remove.className = "delete";
-      remove.textContent = "حذف";
-      remove.onclick = () => deleteStanding(doc.id);
-
-      actions.append(edit,remove);
-      card.append(title,info,actions);
-      list.appendChild(card);
+function loadStandings(){
+  if(standingsListener)standingsListener();
+  standingsListener=db.collection("standings").onSnapshot(snapshot=>{
+    const list=document.getElementById("standingsList");list.replaceChildren();
+    if(snapshot.empty){list.textContent="لا توجد فرق مسجلة.";return;}
+    snapshot.docs.slice().sort((a,b)=>Number(a.data().position||999)-Number(b.data().position||999)).forEach(doc=>{
+      const item=doc.data(),card=document.createElement("div");card.className="standing-item";
+      const title=document.createElement("p"),strong=document.createElement("strong");
+      strong.textContent=(item.position||"-")+". "+(item["Team name"]||item.team||item.team_name||"فريق");title.appendChild(strong);
+      const info=document.createElement("p");
+      info.textContent="لعب: "+(item.Played??item.played??0)+" | فاز: "+(item.Won??item.won??0)+" | تعادل: "+(item.Drawn??item.drawn??0)+" | خسر: "+(item.Lost??item.lost??0)+" | النقاط: "+(item.Points??item.points??0);
+      const actions=document.createElement("div");actions.className="actions";
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editStanding(doc.id,item);
+      const remove=document.createElement("button");remove.className="delete";remove.textContent="حذف";remove.onclick=()=>deleteStanding(doc.id);
+      actions.append(edit,remove);card.append(title,info,actions);list.appendChild(card);
     });
-  }, error => showMessage("Erreur de chargement du classement : " + error.message));
+  },error=>showMessage("Erreur de chargement du classement : "+error.message));
 }
 
-function editStanding(id,item) {
-  standingEditingId = id;
-  document.getElementById("team_name").value = item["Team name"] || item.team || item.team_name || "";
-  document.getElementById("team_position").value = item.position ?? "";
-  document.getElementById("team_played").value = item.Played ?? item.played ?? 0;
-  document.getElementById("team_won").value = item.Won ?? item.won ?? 0;
-  document.getElementById("team_drawn").value = item.Drawn ?? item.drawn ?? 0;
-  document.getElementById("team_lost").value = item.Lost ?? item.lost ?? 0;
-  document.getElementById("team_points").value = item.Points ?? item.points ?? 0;
-  document.getElementById("standingSaveButton").textContent = "Enregistrer les modifications";
+function editStanding(id,item){
+  standingEditingId=id;
+  document.getElementById("team_name").value=item["Team name"]||item.team||item.team_name||"";
+  document.getElementById("team_position").value=item.position??"";
+  document.getElementById("team_played").value=item.Played??item.played??0;
+  document.getElementById("team_won").value=item.Won??item.won??0;
+  document.getElementById("team_drawn").value=item.Drawn??item.drawn??0;
+  document.getElementById("team_lost").value=item.Lost??item.lost??0;
+  document.getElementById("team_points").value=item.Points??item.points??0;
+  document.getElementById("standingSaveButton").textContent="Enregistrer les modifications";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function deleteStanding(id) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé."); return;
-  }
-  if (!confirm("هل تريد حذف هذا الفريق من الترتيب؟")) return;
-
-  try {
-    await db.collection("standings").doc(id).delete();
-    showMessage("تم حذف الفريق من الترتيب.");
-    if (standingEditingId === id) clearStandingForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
+async function deleteStanding(id){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  if(!confirm("هل تريد حذف هذا الفريق من الترتيب؟"))return;
+  try{await db.collection("standings").doc(id).delete();showMessage("تم حذف الفريق من الترتيب.");if(standingEditingId===id)clearStandingForm();}
+  catch(error){showMessage("Erreur : "+error.message);}
 }
 
-// PASSION AMS TV
-function getYouTubeId(url) {
-  try {
-    const parsed = new URL(url);
-    let id = "";
-
-    if (parsed.hostname === "youtu.be") {
-      id = parsed.pathname.slice(1).split("/")[0];
-    } else if (
-      parsed.hostname === "youtube.com" ||
-      parsed.hostname.endsWith(".youtube.com")
-    ) {
-      if (parsed.pathname === "/watch") {
-        id = parsed.searchParams.get("v") || "";
-      } else if (
-        parsed.pathname.startsWith("/shorts/") ||
-        parsed.pathname.startsWith("/embed/")
-      ) {
-        id = parsed.pathname.split("/")[2] || "";
-      }
+// VIDEOS
+function getYouTubeId(url){
+  try{
+    const parsed=new URL(url);let id="";
+    if(parsed.hostname==="youtu.be")id=parsed.pathname.slice(1).split("/")[0];
+    else if(parsed.hostname==="youtube.com"||parsed.hostname.endsWith(".youtube.com")){
+      if(parsed.pathname==="/watch")id=parsed.searchParams.get("v")||"";
+      else if(parsed.pathname.startsWith("/shorts/")||parsed.pathname.startsWith("/embed/"))id=parsed.pathname.split("/")[2]||"";
     }
-
-    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
-  } catch {
-    return null;
-  }
+    return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:null;
+  }catch{return null;}
 }
 
-function clearVideoForm() {
-  videoEditingId = null;
-  document.getElementById("video_title").value = "";
-  document.getElementById("video_url").value = "";
-  document.getElementById("video_category").value = "highlights";
-  document.getElementById("videoSaveButton").textContent = "إضافة الفيديو";
+function clearVideoForm(){
+  videoEditingId=null;
+  document.getElementById("video_title").value="";
+  document.getElementById("video_url").value="";
+  document.getElementById("video_category").value="highlights";
+  document.getElementById("videoSaveButton").textContent="إضافة الفيديو";
 }
 
-async function saveVideo() {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé.");
-    return;
-  }
-
-  const title = document.getElementById("video_title").value.trim();
-  const url = document.getElementById("video_url").value.trim();
-  const category = document.getElementById("video_category").value;
-  const youtubeId = getYouTubeId(url);
-
-  if (!title || !youtubeId) {
-    showMessage("أدخل عنواناً ورابط YouTube صحيحاً.");
-    return;
-  }
-
-  const data = {
-    title:title,
-    youtube_url:url,
-    youtube_id:youtubeId,
-    category:category,
-    updated_at:firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  try {
-    if (videoEditingId) {
-      await db.collection("Videos").doc(videoEditingId).update(data);
-      showMessage("تم تعديل الفيديو بنجاح.");
-    } else {
-      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("Videos").add(data);
-      showMessage("تمت إضافة الفيديو بنجاح.");
-    }
+async function saveVideo(){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  const title=document.getElementById("video_title").value.trim();
+  const url=document.getElementById("video_url").value.trim();
+  const category=document.getElementById("video_category").value;
+  const youtubeId=getYouTubeId(url);
+  if(!title||!youtubeId){showMessage("أدخل عنواناً ورابط YouTube صحيحاً.");return;}
+  const data={title,youtube_url:url,youtube_id:youtubeId,category,updated_at:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    if(videoEditingId){await db.collection("Videos").doc(videoEditingId).update(data);showMessage("تم تعديل الفيديو بنجاح.");}
+    else{data.created_at=firebase.firestore.FieldValue.serverTimestamp();await db.collection("Videos").add(data);showMessage("تمت إضافة الفيديو بنجاح.");}
     clearVideoForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
+  }catch(error){showMessage("Erreur : "+error.message);}
 }
 
-function loadVideos() {
-  if (videosListener) videosListener();
-
-  videosListener = db.collection("Videos")
-    .orderBy("created_at","desc")
-    .onSnapshot(snapshot => {
-      const list = document.getElementById("videosList");
-      list.replaceChildren();
-
-      if (snapshot.empty) {
-        list.textContent = "لا توجد فيديوهات منشورة.";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const item = doc.data();
-        const card = document.createElement("div");
-        card.className = "video-item";
-
-        const title = document.createElement("h3");
-        title.textContent = item.title || "فيديو";
-
-        const category = document.createElement("p");
-        category.textContent = "التصنيف: " + (item.category || "");
-
-        const link = document.createElement("a");
-        link.href = item.youtube_url || "#";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "مشاهدة الفيديو على YouTube";
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const edit = document.createElement("button");
-        edit.className = "secondary";
-        edit.textContent = "تعديل";
-        edit.onclick = () => editVideo(doc.id,item);
-
-        const remove = document.createElement("button");
-        remove.className = "delete";
-        remove.textContent = "حذف";
-        remove.onclick = () => deleteVideo(doc.id);
-
-        actions.append(edit,remove);
-        card.append(title,category,link,actions);
-        list.appendChild(card);
-      });
-    }, error => showMessage("Erreur vidéos : " + error.message));
+function loadVideos(){
+  if(videosListener)videosListener();
+  videosListener=db.collection("Videos").orderBy("created_at","desc").onSnapshot(snapshot=>{
+    const list=document.getElementById("videosList");list.replaceChildren();
+    if(snapshot.empty){list.textContent="لا توجد فيديوهات منشورة.";return;}
+    snapshot.forEach(doc=>{
+      const item=doc.data(),card=document.createElement("div");card.className="video-item";
+      const title=document.createElement("h3");title.textContent=item.title||"فيديو";
+      const category=document.createElement("p");category.textContent="التصنيف: "+(item.category||"");
+      const link=document.createElement("a");link.href=item.youtube_url||"#";link.target="_blank";link.rel="noopener noreferrer";link.textContent="مشاهدة الفيديو على YouTube";
+      const actions=document.createElement("div");actions.className="actions";
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editVideo(doc.id,item);
+      const remove=document.createElement("button");remove.className="delete";remove.textContent="حذف";remove.onclick=()=>deleteVideo(doc.id);
+      actions.append(edit,remove);card.append(title,category,link,actions);list.appendChild(card);
+    });
+  },error=>showMessage("Erreur vidéos : "+error.message));
 }
 
-function editVideo(id,item) {
-  videoEditingId = id;
-  document.getElementById("video_title").value = item.title || "";
-  document.getElementById("video_url").value = item.youtube_url || "";
-  document.getElementById("video_category").value = item.category || "highlights";
-  document.getElementById("videoSaveButton").textContent = "Enregistrer les modifications";
+function editVideo(id,item){
+  videoEditingId=id;
+  document.getElementById("video_title").value=item.title||"";
+  document.getElementById("video_url").value=item.youtube_url||"";
+  document.getElementById("video_category").value=item.category||"highlights";
+  document.getElementById("videoSaveButton").textContent="Enregistrer les modifications";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function deleteVideo(id) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé.");
-    return;
-  }
-
-  if (!confirm("هل تريد حذف هذا الفيديو؟")) return;
-
-  try {
-    await db.collection("Videos").doc(id).delete();
-    showMessage("تم حذف الفيديو.");
-    if (videoEditingId === id) clearVideoForm();
-  } catch(error) {
-    showMessage("Erreur : " + error.message);
-  }
+async function deleteVideo(id){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  if(!confirm("هل تريد حذف هذا الفيديو؟"))return;
+  try{await db.collection("Videos").doc(id).delete();showMessage("تم حذف الفيديو.");if(videoEditingId===id)clearVideoForm();}
+  catch(error){showMessage("Erreur : "+error.message);}
 }
 
-// GALERIE PHOTOS
-function clearPhotoForm() {
-  photoEditingId = null;
-  document.getElementById("photo_title_ar").value = "";
-  document.getElementById("photo_title_fr").value = "";
-  document.getElementById("photo_url").value = "";
-  document.getElementById("photoSaveButton").textContent = "إضافة الصورة";
+// PHOTOS
+function clearPhotoForm(){
+  photoEditingId=null;
+  document.getElementById("photo_title_ar").value="";
+  document.getElementById("photo_title_fr").value="";
+  document.getElementById("photo_url").value="";
+  document.getElementById("photoSaveButton").textContent="إضافة الصورة";
 }
 
-async function savePhoto() {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé.");
-    return;
-  }
-
-  const title_ar = document.getElementById("photo_title_ar").value.trim();
-  const title_fr = document.getElementById("photo_title_fr").value.trim();
-  const image_url = document.getElementById("photo_url").value.trim();
-
-  if (!title_ar || !title_fr || !image_url) {
-    showMessage("أدخل عنوان الصورة بالعربية والفرنسية ورابطها.");
-    return;
-  }
-
-  try {
-    const parsed = new URL(image_url);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      throw new Error("Invalid URL");
-    }
-  } catch {
-    showMessage("أدخل رابط صورة صحيحاً يبدأ بـ https://");
-    return;
-  }
-
-  const data = {
-    title_ar,
-    title_fr,
-    image_url,
-    updated_at: firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  try {
-    if (photoEditingId) {
-      await db.collection("Photos").doc(photoEditingId).update(data);
-      showMessage("تم تعديل الصورة بنجاح.");
-    } else {
-      data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("Photos").add(data);
-      showMessage("تمت إضافة الصورة بنجاح.");
-    }
+async function savePhoto(){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  const title_ar=document.getElementById("photo_title_ar").value.trim();
+  const title_fr=document.getElementById("photo_title_fr").value.trim();
+  const image_url=document.getElementById("photo_url").value.trim();
+  if(!title_ar||!title_fr||!image_url){showMessage("أدخل عنوان الصورة بالعربية والفرنسية ورابطها.");return;}
+  try{
+    const parsed=new URL(image_url);
+    if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")throw new Error("Invalid URL");
+  }catch{showMessage("أدخل رابط صورة صحيحاً يبدأ بـ https://");return;}
+  const data={title_ar,title_fr,image_url,updated_at:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    if(photoEditingId){await db.collection("Photos").doc(photoEditingId).update(data);showMessage("تم تعديل الصورة بنجاح.");}
+    else{data.created_at=firebase.firestore.FieldValue.serverTimestamp();await db.collection("Photos").add(data);showMessage("تمت إضافة الصورة بنجاح.");}
     clearPhotoForm();
-  } catch(error) {
-    showMessage("Erreur photos : " + error.message);
-  }
+  }catch(error){showMessage("Erreur photos : "+error.message);}
 }
 
-function loadPhotos() {
-  if (photosListener) photosListener();
-
-  photosListener = db.collection("Photos")
-    .onSnapshot(snapshot => {
-      const list = document.getElementById("photosList");
-      list.replaceChildren();
-
-      if (snapshot.empty) {
-        list.textContent = "لا توجد صور منشورة.";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const item = doc.data();
-        const card = document.createElement("div");
-        card.className = "photo-item";
-
-        const title = document.createElement("h3");
-        title.textContent = item.title_ar || item.title_fr || "Photo";
-
-        const french = document.createElement("p");
-        french.textContent = item.title_fr || "";
-
-        const img = document.createElement("img");
-        img.src = item.image_url || "";
-        img.alt = item.title_ar || "Photo";
-        img.loading = "lazy";
-
-        img.onerror = () => {
-          img.alt = "Impossible de charger cette image";
-        };
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const edit = document.createElement("button");
-        edit.className = "secondary";
-        edit.textContent = "تعديل";
-        edit.onclick = () => editPhoto(doc.id,item);
-
-        const remove = document.createElement("button");
-        remove.className = "delete";
-        remove.textContent = "حذف";
-        remove.onclick = () => deletePhoto(doc.id);
-
-        actions.append(edit,remove);
-        card.append(title,french,img,actions);
-        list.appendChild(card);
-      });
-    }, error => showMessage("Erreur photos : " + error.message));
+function loadPhotos(){
+  if(photosListener)photosListener();
+  photosListener=db.collection("Photos").onSnapshot(snapshot=>{
+    const list=document.getElementById("photosList");list.replaceChildren();
+    if(snapshot.empty){list.textContent="لا توجد صور منشورة.";return;}
+    snapshot.forEach(doc=>{
+      const item=doc.data(),card=document.createElement("div");card.className="photo-item";
+      const title=document.createElement("h3");title.textContent=item.title_ar||item.title_fr||"Photo";
+      const french=document.createElement("p");french.textContent=item.title_fr||"";
+      const img=document.createElement("img");img.src=item.image_url||"";img.alt=item.title_ar||"Photo";img.loading="lazy";
+      img.onerror=()=>{img.alt="Impossible de charger cette image";};
+      const actions=document.createElement("div");actions.className="actions";
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editPhoto(doc.id,item);
+      const remove=document.createElement("button");remove.className="delete";remove.textContent="حذف";remove.onclick=()=>deletePhoto(doc.id);
+      actions.append(edit,remove);card.append(title,french,img,actions);list.appendChild(card);
+    });
+  },error=>showMessage("Erreur photos : "+error.message));
 }
 
-function editPhoto(id,item) {
-  photoEditingId = id;
-  document.getElementById("photo_title_ar").value = item.title_ar || "";
-  document.getElementById("photo_title_fr").value = item.title_fr || "";
-  document.getElementById("photo_url").value = item.image_url || "";
-  document.getElementById("photoSaveButton").textContent = "Enregistrer les modifications";
+function editPhoto(id,item){
+  photoEditingId=id;
+  document.getElementById("photo_title_ar").value=item.title_ar||"";
+  document.getElementById("photo_title_fr").value=item.title_fr||"";
+  document.getElementById("photo_url").value=item.image_url||"";
+  document.getElementById("photoSaveButton").textContent="Enregistrer les modifications";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function deletePhoto(id) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    showMessage("Accès refusé.");
-    return;
-  }
-
-  if (!confirm("هل تريد حذف هذه الصورة؟")) return;
-
-  try {
-    await db.collection("Photos").doc(id).delete();
-    showMessage("تم حذف الصورة.");
-    if (photoEditingId === id) clearPhotoForm();
-  } catch(error) {
-    showMessage("Erreur photos : " + error.message);
-  }
+async function deletePhoto(id){
+  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){showMessage("Accès refusé.");return;}
+  if(!confirm("هل تريد حذف هذه الصورة؟"))return;
+  try{await db.collection("Photos").doc(id).delete();showMessage("تم حذف الصورة.");if(photoEditingId===id)clearPhotoForm();}
+  catch(error){showMessage("Erreur photos : "+error.message);}
 }
 
 // LOGOUT
-function logout() {
+function logout(){
   stopListeners();
-
-  auth.signOut().then(() => {
-    clearForm();
-    clearMatchForm();
-    clearStandingForm();
-    clearVideoForm();
-    clearPhotoForm();
-
-    document.getElementById("dashboard").style.display = "none";
-    document.getElementById("login").style.display = "block";
-    document.getElementById("password").value = "";
+  auth.signOut().then(()=>{
+    clearForm();clearMatchForm();clearStandingForm();clearVideoForm();clearPhotoForm();
+    document.getElementById("dashboard").style.display="none";
+    document.getElementById("login").style.display="block";
+    document.getElementById("password").value="";
     showMessage("");
-  }).catch(error => showMessage("Erreur : " + error.message));
+  }).catch(error=>showMessage("Erreur : "+error.message));
 }
 </script>
-
 </body>
 </html>
