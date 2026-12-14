@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "passion-ams-v2";
+const CACHE_NAME = "passion-ams-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,49 +7,50 @@ const FILES_TO_CACHE = [
   "./manifest.json"
 ];
 
-// تثبيت التطبيق وتخزين الملفات
+// تثبيت النسخة الجديدة
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
       cache.addAll(FILES_TO_CACHE)
     )
   );
+
   self.skipWaiting();
 });
 
-// تفعيل النسخة الجديدة
+// حذف النسخ القديمة وتفعيل الجديدة
 self.addEventListener("activate", event => {
   event.waitUntil(
-    Promise.all([
-      caches.keys().then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-        )
-      ),
-      self.clients.claim()
-    ])
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key => key.startsWith("passion-ams-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
-// تحميل الملفات من الإنترنت أو الذاكرة
+// تحميل الصفحة من الإنترنت أولاً
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
+
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request).then(response => {
-      if (response && response.ok &&
-          new URL(event.request.url).origin === self.location.origin) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache =>
-          cache.put(event.request, copy)
-        );
-      }
-      return response;
-    }).catch(() =>
-      caches.match(event.request)
-    )
+    fetch(event.request)
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(event.request, copy)
+          );
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 
@@ -73,10 +74,8 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// استقبال الإشعار عندما يكون التطبيق في الخلفية
 messaging.onBackgroundMessage(payload => {
-  const title =
-    payload.notification?.title || "PASSION AMS";
+  const title = payload.notification?.title || "PASSION AMS";
 
   const options = {
     body: payload.notification?.body || "لديك إشعار جديد من الجمعية ❤️🖤",
@@ -90,7 +89,6 @@ messaging.onBackgroundMessage(payload => {
   return self.registration.showNotification(title, options);
 });
 
-// فتح التطبيق عند الضغط على الإشعار
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
@@ -115,4 +113,3 @@ self.addEventListener("notificationclick", event => {
     })
   );
 });
-
