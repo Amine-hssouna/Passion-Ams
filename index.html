@@ -292,6 +292,17 @@ function matchCard(x,done){
   c.append(league,teams,date,status);
   return c;
 }
+function isDone(x){
+  const status = String(x.status || x.Staut || '').trim().toLowerCase();
+
+  return [
+    'finished',
+    'played',
+    'completed',
+    'ended',
+    'انتهت'
+  ].includes(status);
+}
 function displayMatches(){let up=el('upcomingMatches'),past=el('finishedMatches'),home=el('homeNextMatch');up.replaceChildren();past.replaceChildren();home.replaceChildren();let next=matchesData.filter(x=>!isDone(x)),old=matchesData.filter(isDone);if(!next.length)up.textContent=home.textContent=txt('لا توجد مباريات قادمة حاليًا.','Aucun prochain match.');else{next.forEach(x=>up.append(matchCard(x,false)));home.append(matchCard(next[0],false))}if(!old.length)past.textContent=txt('لا توجد نتائج مسجلة حاليًا.','Aucun résultat.');else old.forEach(x=>past.append(matchCard(x,true)))}
 function n(v){let x=Number(v);return Number.isFinite(x)?x:0}
 function displayStandings(){let b=el('standingsBody');b.replaceChildren();if(!standingsData.length){let r=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent=txt('لا توجد بيانات ترتيب حاليًا.','Aucun classement disponible.');r.append(c);b.append(r);return}standingsData.slice().sort((a,b)=>n(a.position)-n(b.position)).forEach((x,i)=>{let r=document.createElement('tr'),vals=[x.position??i+1,x['Team name']||x.team||x.team_name||'—',n(x.Played??x.played),n(x.Won??x.won),n(x.Drawn??x.drawn),n(x.Lost??x.lost),n(x.Points??x.points)];vals.forEach(v=>{let c=document.createElement('td');c.textContent=String(v);r.append(c)});b.append(r)})}
