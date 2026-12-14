@@ -176,7 +176,27 @@ footer{padding:25px 15px;color:#9299a6}
 @media(min-width:850px){
   .hero-logo{opacity:.46}
 }
+/* تكبير شعارات الفرق */
+.match .team-mark {
+  width: 90px;
+  height: 90px;
+  overflow: hidden;
+}
 
+.match .team-mark img {
+  width: 125% !important;
+  height: 125% !important;
+  max-width: none;
+  object-fit: contain;
+  padding: 0 !important;
+}
+
+@media(max-width:600px) {
+  .match .team-mark {
+    width: 78px;
+    height: 78px;
+  }
+}
 </style>
 </head>
 <body>
