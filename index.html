@@ -225,8 +225,73 @@ function setLanguage(l){if(!['ar','fr'].includes(l))return;lang=l;document.docum
 function openPage(id){let ids=['home','matches','news','table','tv','photos','support'];if(!ids.includes(id))return;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',(b.getAttribute('onclick')||'').includes("'"+id+"'")));let map={home:0,matches:1,tv:2,photos:3,support:4};document.querySelectorAll('.bottom button').forEach((b,i)=>b.classList.toggle('active',map[id]===i));window.scrollTo({top:0,behavior:'smooth'})}
 function displayNews(){let list=el('newsList'),home=el('homeNews');list.replaceChildren();home.replaceChildren();if(!newsData.length){list.textContent=home.textContent=txt('لا توجد أخبار حاليًا.','Aucune actualité pour le moment.');return}newsData.forEach((x,i)=>{let title=ar()?(x.title_ar||x.title_fr||''):(x.title_fr||x.title_ar||''),content=ar()?(x.content_ar||x.content_fr||''):(x.content_fr||x.content_ar||'');let c=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');c.className='card';h.textContent=title||'PASSION AMS';p.textContent=content;c.append(h,p);list.append(c);if(i<4){let s=document.createElement('article'),t=document.createElement('div'),body=document.createElement('div'),sh=document.createElement('h3'),sp=document.createElement('p');s.className='news-card';t.className='thumb';t.textContent='⚽';sh.textContent=title||'PASSION AMS';sp.textContent=content;body.append(sh,sp);s.append(t,body);home.append(s)}})}
 function team(x,side){let v=side==='home'?(x.home_team||x.Home_team||''):(x.away_team||x.Away_team||'');if(v==='Association Megrine Sportive')v=txt('جمعية مقرين','AS Megrine');return v||txt('غير محدد','Non défini')}
-function matchCard(x,done){let c=document.createElement('article'),league=document.createElement('p'),teams=document.createElement('div'),middle=document.createElement('span'),date=document.createElement('p'),status=document.createElement('p');c.className='card';league.className='date';league.textContent=x.competition||'Association Megrine Sportive';teams.className='match';function tm(side){let s=document.createElement('strong'),m=document.createElement('div');m.className='team-mark';m.textContent=side==='home'?'🔴':'⚽';s.append(m,document.createTextNode(team(x,side)));return s}middle.className=done?'score':'vs';middle.textContent=done?(x.score||x.Score||'- : -'):'VS';teams.append(tm('home'),middle,tm('away'));date.className='date';date.textContent=x.match_date||x['Match date']||txt('الموعد لم يحدد','Date à définir');status.className='status';status.textContent=done?txt('انتهت المباراة','Match terminé'):txt('مباراة قادمة','Match à venir');c.append(league,teams,date,status);return c}
-function isDone(x){return ['finished','played','completed','ended','انتهت'].includes(String(x.status||x.Staut||'').toLowerCase().trim())}
+function matchCard(x,done){
+  let c=document.createElement('article');
+  let league=document.createElement('p');
+  let teams=document.createElement('div');
+  let middle=document.createElement('span');
+  let date=document.createElement('p');
+  let status=document.createElement('p');
+
+  c.className='card';
+  league.className='date';
+  league.textContent=x.competition||'Association Megrine Sportive';
+
+  teams.className='match';
+
+  function tm(side){
+    let s=document.createElement('strong');
+    let m=document.createElement('div');
+    m.className='team-mark';
+
+    let img=document.createElement('img');
+    img.style.cssText=
+      'width:100%;height:100%;object-fit:contain;padding:5px;border-radius:18px';
+
+    if(side==='home'){
+      img.src='./passion_ams_512x512.png';
+      img.alt='شعار جمعية مقرين الرياضية';
+      s.append(m);
+      m.append(img);
+      s.append(document.createTextNode(team(x,'home')));
+    }else{
+      const logo=x.away_logo_url||x.away_logo||'';
+
+      if(/^https?:\/\//i.test(logo)){
+        img.src=logo;
+        img.alt='شعار '+team(x,'away');
+        img.onerror=()=>{
+          m.textContent='⚽';
+        };
+        m.append(img);
+      }else{
+        m.textContent='⚽';
+      }
+
+      s.append(m);
+      s.append(document.createTextNode(team(x,'away')));
+    }
+
+    return s;
+  }
+
+  middle.className=done?'score':'vs';
+  middle.textContent=done?(x.score||x.Score||'- : -'):'VS';
+
+  teams.append(tm('home'),middle,tm('away'));
+
+  date.className='date';
+  date.textContent=x.match_date||x['Match date']||
+    txt('الموعد لم يحدد','Date à définir');
+
+  status.className='status';
+  status.textContent=done?
+    txt('انتهت المباراة','Match terminé'):
+    txt('مباراة قادمة','Match à venir');
+
+  c.append(league,teams,date,status);
+  return c;
+}
 function displayMatches(){let up=el('upcomingMatches'),past=el('finishedMatches'),home=el('homeNextMatch');up.replaceChildren();past.replaceChildren();home.replaceChildren();let next=matchesData.filter(x=>!isDone(x)),old=matchesData.filter(isDone);if(!next.length)up.textContent=home.textContent=txt('لا توجد مباريات قادمة حاليًا.','Aucun prochain match.');else{next.forEach(x=>up.append(matchCard(x,false)));home.append(matchCard(next[0],false))}if(!old.length)past.textContent=txt('لا توجد نتائج مسجلة حاليًا.','Aucun résultat.');else old.forEach(x=>past.append(matchCard(x,true)))}
 function n(v){let x=Number(v);return Number.isFinite(x)?x:0}
 function displayStandings(){let b=el('standingsBody');b.replaceChildren();if(!standingsData.length){let r=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent=txt('لا توجد بيانات ترتيب حاليًا.','Aucun classement disponible.');r.append(c);b.append(r);return}standingsData.slice().sort((a,b)=>n(a.position)-n(b.position)).forEach((x,i)=>{let r=document.createElement('tr'),vals=[x.position??i+1,x['Team name']||x.team||x.team_name||'—',n(x.Played??x.played),n(x.Won??x.won),n(x.Drawn??x.drawn),n(x.Lost??x.lost),n(x.Points??x.points)];vals.forEach(v=>{let c=document.createElement('td');c.textContent=String(v);r.append(c)});b.append(r)})}
