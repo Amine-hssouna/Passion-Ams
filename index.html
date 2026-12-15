@@ -790,6 +790,55 @@ footer {
     background-color: #050609;
   }
 }
+  /* PASSION AMS — READABILITY UPDATE */
+
+/* إظهار صورة اللاعبين بشكل أوضح */
+.hero {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5,6,9,.88) 0%,
+      rgba(5,6,9,.58) 48%,
+      rgba(5,6,9,.12) 100%
+    ),
+    url("./ams-hero.jpg") center 30% / cover no-repeat;
+}
+
+/* تحسين قراءة النصوص */
+.hero p,
+.welcome p,
+.card p,
+.news-card p {
+  color: #e0e2e8;
+  line-height: 2;
+}
+
+/* تحسين عناوين الأقسام */
+.heading h2,
+.section > h2 {
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+
+/* تحسين النصوص على الهاتف */
+@media (max-width: 600px) {
+  .hero p {
+    font-size: 15px;
+  }
+
+  .welcome p,
+  .card p {
+    font-size: 14px;
+  }
+
+  .heading h2 {
+    font-size: 20px;
+  }
+
+  nav button {
+    font-size: 14px;
+  }
+}
 </style>
 </head>
 <body>
