@@ -839,6 +839,85 @@ footer {
     font-size: 14px;
   }
 }
+  /* PASSION AMS — VISIBLE CARD REDESIGN */
+
+.heading {
+  margin: 38px 0 18px;
+  padding: 0 12px 13px;
+  border-bottom: 1px solid #ed173555;
+  position: relative;
+}
+
+.heading::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: 65px;
+  height: 3px;
+  background: var(--red);
+  border-radius: 5px;
+}
+
+.card {
+  background: linear-gradient(135deg, #191d29, #090b11);
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px #0009;
+  padding: 22px;
+}
+
+.welcome {
+  background:
+    radial-gradient(circle at left, #ed173533, transparent 55%),
+    linear-gradient(120deg, #390d1d, #11141d);
+  border: 1px solid #ed173566;
+  border-right: 4px solid var(--red);
+}
+
+.news-card {
+  background: linear-gradient(145deg, #202431, #0c0e15);
+  border: 1px solid #ed173544;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+.thumb {
+  background: linear-gradient(145deg, #ed1735, #450b1c);
+  border: 1px solid #ff7185;
+}
+
+.tile {
+  background: linear-gradient(145deg, #202431, #0b0d13);
+  border: 1px solid #ed173544;
+  border-radius: 13px;
+  padding: 18px 8px;
+}
+
+.video-frame,
+.photo-card {
+  border: 1px solid #ed173577;
+  border-radius: 15px;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 19px;
+    border-radius: 16px;
+  }
+
+  .heading {
+    margin-top: 32px;
+  }
+
+  .heading h2 {
+    font-size: 21px;
+  }
+
+  .tile {
+    padding: 16px 5px;
+  }
+}
 </style>
 </head>
 <body>
