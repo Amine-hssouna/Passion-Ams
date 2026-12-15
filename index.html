@@ -110,8 +110,9 @@ header {
 }
 
 /* CINEMATIC HERO */
+/* PASSION AMS — NEW HERO DESIGN */
 .hero {
-  min-height: 490px;
+  min-height: 520px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -119,7 +120,11 @@ header {
   align-items: center;
   padding: 55px 8%;
   background:
-    linear-gradient(100deg, #050609 5%, #160710 53%, #450c20 100%);
+    linear-gradient(90deg,
+      rgba(5,6,9,.98) 0%,
+      rgba(5,6,9,.78) 42%,
+      rgba(5,6,9,.18) 100%),
+    url("./ams-hero.jpg") center 30% / cover no-repeat;
   border-bottom: 3px solid var(--red);
 }
 
@@ -128,26 +133,26 @@ header {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    repeating-linear-gradient(
-      120deg,
-      transparent 0 45px,
-      #ffffff0b 46px 48px
-    ),
-    linear-gradient(120deg, transparent 35%, #ed173522 65%, transparent 85%);
+  background: linear-gradient(
+    0deg,
+    rgba(5,6,9,.85),
+    transparent 65%
+  );
 }
 
 .hero::after {
-  content: "AMS";
+  content: "1948";
   position: absolute;
   z-index: -1;
-  left: -25px;
-  bottom: -95px;
-  font-size: clamp(180px, 35vw, 390px);
+  left: 20px;
+  bottom: 5px;
+  color: #ffffff20;
+  font-size: clamp(70px, 15vw, 150px);
   font-weight: 900;
-  font-style: italic;
-  color: #ffffff0a;
-  pointer-events: none;
+}
+
+.hero-logo {
+  display: none;
 }
 
 .pitch {
