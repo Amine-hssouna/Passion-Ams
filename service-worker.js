@@ -1,37 +1,42 @@
 
-const CACHE_NAME = "passion-ams-v3";
+const CACHE_NAME = "passion-ams-v4";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./passion_ams_192x192.png",
+  "./passion_ams_512x512.png",
+  "./ams-hero.jpg"
 ];
 
 // تثبيت النسخة الجديدة
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(FILES_TO_CACHE)
-    )
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(FILES_TO_CACHE))
   );
 
   self.skipWaiting();
 });
 
-// حذف النسخ القديمة وتفعيل الجديدة
+// حذف النسخ القديمة
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith("passion-ams-") && key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("passion-ams-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
 });
 
-// تحميل الصفحة من الإنترنت أولاً
+// الإنترنت أولاً، ثم النسخة المخزنة عند انقطاع الاتصال
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
@@ -44,10 +49,12 @@ self.addEventListener("fetch", event => {
       .then(response => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
-          );
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, copy);
+          });
         }
+
         return response;
       })
       .catch(() => caches.match(event.request))
@@ -58,6 +65,7 @@ self.addEventListener("fetch", event => {
 importScripts(
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"
 );
+
 importScripts(
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"
 );
@@ -78,7 +86,8 @@ messaging.onBackgroundMessage(payload => {
   const title = payload.notification?.title || "PASSION AMS";
 
   const options = {
-    body: payload.notification?.body || "لديك إشعار جديد من الجمعية ❤️🖤",
+    body: payload.notification?.body ||
+      "لديك إشعار جديد من الجمعية",
     icon: "./passion_ams_192x192.png",
     badge: "./passion_ams_192x192.png",
     data: {
@@ -103,8 +112,10 @@ self.addEventListener("notificationclick", event => {
       includeUncontrolled: true
     }).then(windowClients => {
       for (const client of windowClients) {
-        if (client.url.startsWith(self.location.origin) &&
-            "focus" in client) {
+        if (
+          client.url.startsWith(self.location.origin) &&
+          "focus" in client
+        ) {
           return client.focus();
         }
       }
