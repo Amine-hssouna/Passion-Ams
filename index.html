@@ -676,6 +676,58 @@ footer {
 @media (min-width: 850px) {
   .hero { min-height: 720px; }
 }
+  /* FORCE BIG PASSION AMS HEADER */
+header {
+  height: 85px !important;
+  min-height: 85px !important;
+}
+
+header .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+header .brand img {
+  width: 65px !important;
+  height: 65px !important;
+  min-width: 65px !important;
+  object-fit: contain !important;
+}
+
+header .brand strong {
+  font-size: 23px !important;
+  font-weight: 900 !important;
+}
+
+header .brand small {
+  font-size: 9px !important;
+}
+
+nav {
+  top: 85px !important;
+}
+
+@media (max-width: 600px) {
+  header {
+    height: 78px !important;
+    min-height: 78px !important;
+  }
+
+  header .brand img {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+  }
+
+  header .brand strong {
+    font-size: 20px !important;
+  }
+
+  nav {
+    top: 78px !important;
+  }
+}
 </style>
 </head>
 
